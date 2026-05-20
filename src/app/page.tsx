@@ -13,7 +13,6 @@ import {
   DollarSign,
   Star,
   ChevronDown,
-  Play,
   Mail,
   Layers,
 } from 'lucide-react'
@@ -356,9 +355,9 @@ function HeroSection() {
             Start for free
             <ArrowRight className="w-5 h-5" />
           </Link>
-          <Link href="#demo" className="btn btn-secondary btn-lg w-full sm:w-auto">
-            <Play className="w-4 h-4" />
-            Watch demo
+          <Link href="#features" className="btn btn-secondary btn-lg w-full sm:w-auto">
+            See how it works
+            <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
 
