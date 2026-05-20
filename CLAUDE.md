@@ -29,6 +29,41 @@ I am a solo developer. All decisions should optimize for:
 
 ---
 
+## Branch Strategy
+
+`main` = production. Vercel auto-deploys on every merge.
+Everything else is a short-lived feature branch.
+
+```bash
+# Start any new piece of work
+git checkout -b feat/scorekeeper-handoff
+
+# Ship it
+git add .
+git commit -m "feat: scorekeeper QR + PIN handoff"
+git push origin feat/scorekeeper-handoff
+# → Vercel builds a preview URL automatically
+
+# Merge to prod when ready
+git checkout main
+git merge feat/scorekeeper-handoff --squash
+git commit -m "feat: scorekeeper QR + PIN handoff"
+git push origin main
+# → Vercel deploys to gettipoff.vercel.app
+```
+
+**Branch naming:**
+| Prefix | Use for |
+|--------|---------|
+| `feat/` | New features |
+| `fix/` | Bug fixes |
+| `chore/` | Deps, config, tooling |
+| `design/` | UI-only changes |
+
+No PRs required. Squash merge keeps `main` history clean.
+
+---
+
 ## Quick Start
 
 ```bash
@@ -72,7 +107,7 @@ supabase db push   # runs supabase/migrations/001_initial_schema.sql
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project Settings → API |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API (secret — server only) |
-| `NEXT_PUBLIC_APP_URL` | Your domain (`https://tipoff.app`) |
+| `NEXT_PUBLIC_APP_URL` | `https://gettipoff.vercel.app` (prod) or `http://localhost:3000` (local) |
 | `STRIPE_SECRET_KEY` | Stripe dashboard |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe dashboard |
 | `STRIPE_WEBHOOK_SECRET` | Stripe → Webhooks |

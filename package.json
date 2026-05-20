@@ -9,7 +9,8 @@
     "lint": "eslint src",
     "type-check": "tsc --noEmit",
     "db:reset": "supabase db reset",
-    "db:push": "supabase db push"
+    "db:push": "supabase db push",
+    "branch": "git checkout main && git pull && git checkout -b"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.28.0",
