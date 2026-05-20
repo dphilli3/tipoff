@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -12,7 +11,6 @@ interface SignupFormProps {
 }
 
 export function SignupForm({ plan }: SignupFormProps) {
-  const router = useRouter()
   const [step, setStep] = useState<'form' | 'verify'>('form')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -27,7 +25,7 @@ export function SignupForm({ plan }: SignupFormProps) {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?redirect=/dashboard/onboarding`,
+        redirectTo: `${window.location.origin}/api/auth/callback?redirect=/dashboard`,
       },
     })
 
@@ -37,7 +35,7 @@ export function SignupForm({ plan }: SignupFormProps) {
     }
   }
 
-  async function handleSignup(e: React.FormEvent) {
+  async function handleSignup(e: React.SyntheticEvent) {
     e.preventDefault()
     setError(null)
     setLoading(true)
@@ -50,7 +48,7 @@ export function SignupForm({ plan }: SignupFormProps) {
           full_name: name,
           plan: plan ?? 'starter',
         },
-        emailRedirectTo: `${window.location.origin}/auth/callback?redirect=/dashboard/onboarding`,
+        emailRedirectTo: `${window.location.origin}/api/auth/callback?redirect=/dashboard`,
       },
     })
 
