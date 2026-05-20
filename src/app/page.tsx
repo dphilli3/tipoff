@@ -914,7 +914,7 @@ function Footer() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/tipoff-lockup-dark.svg" alt="Tipoff" className="h-7 w-auto mb-3" />
             <p className="text-sm text-text-muted leading-relaxed">
-              The OS for grassroots basketball. Built by directors, for directors.
+              The OS for grassroots basketball. Run your gym from your phone.
             </p>
           </div>
 
