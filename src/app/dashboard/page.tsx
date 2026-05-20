@@ -282,10 +282,11 @@ function OnboardingPrompt({ userName }: { userName: string }) {
         WELCOME, {userName.toUpperCase()}
       </h1>
       <p className="text-text-muted max-w-sm mb-8">
-        Let's set up your organization and create your first league. It takes about 5 minutes.
+        You&apos;re in our early access program. We&apos;ll personally help you get your
+        first league live — check what&apos;s next.
       </p>
       <Link href="/dashboard/onboarding" className="btn btn-primary btn-lg">
-        Get started
+        See what&apos;s next
         <ArrowRight className="w-5 h-5" />
       </Link>
     </div>

@@ -34,7 +34,8 @@ export function DashboardNav({ user }: DashboardNavProps) {
     <header className="fixed top-0 inset-x-0 z-40 h-16 bg-bg border-b border-border flex items-center px-4 md:px-6 gap-4">
       {/* Logo */}
       <Link href="/dashboard" className="flex-shrink-0 min-h-0">
-        <span className="font-display text-2xl text-accent tracking-wider">TIPOFF</span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/tipoff-lockup-dark.svg" alt="Tipoff" className="h-8 w-auto" />
       </Link>
 
       {/* Search — hidden on mobile */}
