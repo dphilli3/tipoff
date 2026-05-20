@@ -1,0 +1,55 @@
+# ─── Dependencies ─────────────────────────────────────────────────────────────
+node_modules/
+/.pnp
+.pnp.js
+
+# ─── Next.js build output ─────────────────────────────────────────────────────
+/.next/
+/out/
+/build
+
+# ─── Environment variables ────────────────────────────────────────────────────
+# Rule: if the file could hold a real secret, ignore it.
+# .env.local.example is intentionally NOT ignored (safe — placeholder values only).
+.env
+.env.local
+.env.development
+.env.production
+.env.test
+.env.*.local
+
+# ─── Vercel ───────────────────────────────────────────────────────────────────
+.vercel
+
+# ─── Supabase ─────────────────────────────────────────────────────────────────
+supabase/.branches
+supabase/.temp
+supabase/.env
+
+# ─── PWA (next-pwa generates these at build time) ─────────────────────────────
+/public/sw.js
+/public/sw.js.map
+/public/workbox-*.js
+/public/workbox-*.js.map
+/public/worker-*.js
+/public/worker-*.js.map
+
+# ─── TypeScript ───────────────────────────────────────────────────────────────
+*.tsbuildinfo
+next-env.d.ts
+
+# ─── Testing ──────────────────────────────────────────────────────────────────
+/coverage
+
+# ─── OS & editor noise ────────────────────────────────────────────────────────
+.DS_Store
+**/.DS_Store
+Thumbs.db
+*.pem
+
+# ─── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*

@@ -1,0 +1,376 @@
+# Tipoff — CLAUDE.md
+
+> **The OS for grassroots basketball.** Run a league or a tournament from your phone.
+>
+> The real competition isn't SportsEngine. It's Excel + Venmo + GroupMe + paper scorebooks.
+> Beat the spreadsheet — you win.
+
+---
+
+## Project Context
+
+### Team & Decision-Making
+I am a solo developer. All decisions should optimize for:
+- **Simplicity over scalability** — choose the simpler solution now
+- **Low maintenance overhead** — avoid solutions that require a team to operate
+- **Fast iteration** — prefer conventions over configuration
+- **Defer complexity** — flag when something *could* scale, but don't build it yet
+
+### Architecture Principles
+- Avoid microservices; monolith-first
+- No abstractions unless used 3+ times
+- Prefer managed services (so I don't ops things myself)
+- Comment non-obvious decisions so future-me understands
+
+### When Suggesting Solutions
+- Always give the solo-dev-appropriate option first
+- If a "team scale" version exists, mention it briefly at the end as a future path
+- Don't suggest processes that require coordination (code review workflows, etc.)
+
+---
+
+## Quick Start
+
+```bash
+npm install
+cp .env.local.example .env.local   # fill in the keys below
+npm run dev                        # http://localhost:3000
+```
+
+To apply the database schema to a local Supabase project:
+```bash
+supabase start
+supabase db push   # runs supabase/migrations/001_initial_schema.sql
+```
+
+---
+
+## Tech Stack
+
+| Layer | Technology | Notes |
+|-------|-----------|-------|
+| Frontend/Fullstack | **Next.js 14+ (App Router)** | SSR for public pages; PWA via `next-pwa` |
+| Database | **Supabase (Postgres)** | Auth, realtime subscriptions, RLS, storage |
+| Auth | **Supabase Auth** | Magic link + Google/Apple OAuth |
+| Payments | **Stripe Connect Standard** | Money flows directly to director's account |
+| Email | **Resend** | Transactional — game reminders, confirmations |
+| SMS | **Twilio** | Game-day reminders, scorekeeper link delivery |
+| AI (recaps) | **Anthropic Claude API** | `claude-sonnet-4-6` for game recap generation |
+| AI (OCR) | **Anthropic Claude Vision** | Scorebook photo → structured stats |
+| Storage | **Supabase Storage** | Scorebook photos, logos, share graphics |
+| Realtime | **Supabase Realtime** | Live game updates, bracket progression |
+| Hosting | **Vercel** | Push to `main` → auto-deploy |
+| Analytics | **PostHog** | Product analytics + session replay |
+| Error tracking | **Sentry** | Crash reports |
+
+---
+
+## Environment Variables
+
+| Variable | Source |
+|----------|--------|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project Settings → API |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API (secret — server only) |
+| `NEXT_PUBLIC_APP_URL` | Your domain (`https://tipoff.app`) |
+| `STRIPE_SECRET_KEY` | Stripe dashboard |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe dashboard |
+| `STRIPE_WEBHOOK_SECRET` | Stripe → Webhooks |
+| `STRIPE_PRO_PRICE_ID` | Stripe → Products ($49/mo Pro plan) |
+| `ANTHROPIC_API_KEY` | console.anthropic.com |
+| `TWILIO_ACCOUNT_SID` | Twilio dashboard |
+| `TWILIO_AUTH_TOKEN` | Twilio dashboard |
+| `TWILIO_FROM_NUMBER` | Twilio phone number |
+| `RESEND_API_KEY` | resend.com |
+
+---
+
+## Project Structure
+
+```
+src/
+├── app/
+│   ├── (public)/              # SSR, no auth — public league/tournament pages
+│   │   └── [orgSlug]/[leagueSlug]/…
+│   ├── dashboard/             # Authenticated director dashboard
+│   ├── scorekeeper/           # Live entry UI — tokenized URL, no login required
+│   │   └── [token]/
+│   ├── login/                 # Supabase Auth — magic link + Google OAuth
+│   ├── signup/
+│   ├── api/
+│   │   ├── auth/callback/     # Supabase OAuth callback
+│   │   ├── waitlist/          # POST — email capture for waitlist
+│   │   ├── webhooks/stripe/   # Stripe webhook handler
+│   │   ├── recap/generate/    # AI recap generation
+│   │   └── scorebook/extract/ # Claude Vision OCR
+│   ├── layout.tsx             # Fonts (Bebas Neue, Inter, JetBrains Mono), metadata
+│   └── page.tsx               # Public landing page
+├── components/
+│   ├── ui/                    # Primitives: Button, Input, Card, Badge
+│   └── dashboard/             # Nav, Sidebar
+├── lib/
+│   ├── supabase/
+│   │   ├── client.ts          # Browser client (Client Components)
+│   │   ├── server.ts          # Server client (Server Components, Route Handlers)
+│   │   └── middleware.ts      # Session refresh helper
+│   ├── stripe/index.ts        # Fee calc, Checkout, Connect, Pro subscription
+│   ├── ai/index.ts            # Claude recap + OCR helpers
+│   ├── scheduling/            # Round-robin generator
+│   ├── brackets/              # Tournament bracket logic
+│   └── utils/
+│       ├── cn.ts              # Tailwind class merge
+│       └── format.ts          # formatDollars, formatGameDateTime
+└── types/
+    └── database.ts            # Hand-maintained TS types + Supabase Database generic
+
+supabase/
+└── migrations/
+    └── 001_initial_schema.sql # Full schema — run once per environment
+
+middleware.ts                  # Supabase session refresh on every request
+```
+
+---
+
+## Domain Model
+
+```
+organizations
+  └── leagues (league_type = 'season' | 'tournament')
+        ├── divisions  ("Men's Open", "Women's", "U-18", "Default")
+        │     └── teams
+        │           └── team_members ←── players (career entities, persist across leagues)
+        ├── venues
+        ├── games
+        │     ├── game_events  ← ALL stats live here (event-sourced)
+        │     └── game_recaps  ← AI-generated content
+        └── registrations  ← Stripe payment records
+
+memberships  (user roles per org/league/team)
+waitlist     (email capture for landing page)
+notifications (outbox for email/SMS)
+scorebook_uploads (photo OCR queue)
+```
+
+**Key architectural insight:** Leagues and tournaments share one data model. A tournament is
+`league_type = 'tournament'` with `format = 'single_elim'` (or `double_elim`, `pool_to_bracket`).
+Bracket structure lives in `games` via `tournament_round`, `bracket_position`, `feeds_into_game_id`.
+One codebase, two front doors.
+
+---
+
+## Database Migration Notes
+
+**Migration file:** `supabase/migrations/001_initial_schema.sql`
+
+Table creation order matters — forward references will fail:
+1. `organizations`
+2. `leagues` (refs organizations)
+3. `divisions` (refs leagues)
+4. `teams` (refs divisions)
+5. `memberships` (refs organizations + leagues + teams — must come after all three)
+6. `players`
+7. `team_members` (refs teams + players)
+8. `venues`
+9. `games`
+10. `game_events`
+11. `registrations`, `game_recaps`, `scorebook_uploads`, `notifications`, `waitlist`
+
+---
+
+## Stats Architecture (Event-Sourced)
+
+All stats derive from `game_events`. **Never store computed stats directly on players or teams.**
+
+```
+INSERT game_event (event_type='made_3', player_id, game_id, quarter, clock_seconds)
+  → trigger fires → updates games.home_score / away_score + quarter columns
+
+Box score    = aggregate query over game_events WHERE game_id = ?
+Career stats = materialized view player_career_stats (refresh nightly)
+Undo         = DELETE last event by id
+```
+
+Event types: `made_2`, `made_3`, `made_ft`, `missed_*`, `assist`, `rebound_off`, `rebound_def`,
+`steal`, `block`, `turnover`, `foul_personal/technical/flagrant`, `substitution_in/out`,
+`timeout`, `quarter_start`, `quarter_end`, `jump_ball`
+
+---
+
+## Platform Fee Structure
+
+```ts
+// lib/stripe/index.ts — calculatePlatformFee()
+
+Community tier:  2% + $0.50 per registration  (church leagues, free programs)
+Standard tier:   4% + $0.50 per registration  (default — most rec leagues, AAU)
+Premium tier:    5% + $1.00 per registration  (showcases, pro-am, high-end AAU)
+
+Tournaments:     5% of entry fee, capped at $999 per event
+
+Pro subscription: $49/mo — unlimited AI recaps, OCR, custom branding, reduced fees
+```
+
+Money flows directly to the director's Stripe Connect account.
+Tipoff takes `application_fee_amount` on the PaymentIntent — we never hold funds.
+
+---
+
+## Scorekeeper Handoff System
+
+Scorekeepers join via a tokenized URL — **no account, no app download required.**
+
+```
+games.scorekeeper_link_token  →  /scorekeeper/[token]
+games.scorekeeper_link_pin    →  6-digit fallback at /scorekeeper
+```
+
+Three entry paths (all resolve to the same game):
+1. **QR code** — director shows phone, volunteer scans with native camera
+2. **PIN** — director reads out the 6-digit code verbally
+3. **SMS** — director pre-assigns a phone number; link delivered via Twilio
+
+Token lifecycle: active from `scheduled_at - 1h` through `scheduled_at + 2h`.
+Directors can revoke/regenerate at any time.
+
+Offline support: service worker queues events locally, syncs on reconnect.
+
+---
+
+## Supabase Client Usage Pattern
+
+```ts
+// Server Components, Route Handlers, Server Actions
+import { createClient } from '@/lib/supabase/server'
+const supabase = await createClient()
+
+// Client Components
+import { createClient } from '@/lib/supabase/client'
+const supabase = createClient()
+
+// Bypass RLS (admin operations — use sparingly, server-only)
+import { createAdminClient } from '@/lib/supabase/server'
+const supabase = createAdminClient()
+```
+
+---
+
+## RLS Policy Summary
+
+| Table | Public read? | Who can write? |
+|-------|-------------|----------------|
+| `organizations` | ✅ | Owner only |
+| `leagues` | ✅ if `is_public` | Director (org owner) |
+| `teams` | ✅ | Director or team manager |
+| `players` | ✅ | The player themselves |
+| `games` | ✅ if league is public | Director |
+| `game_events` | ✅ if league is public | Scorekeeper or director |
+| `registrations` | Own rows only | User inserts their own |
+| `waitlist` | — | Anyone (INSERT only) |
+
+---
+
+## Styling / Design System
+
+| Token | Value | Used for |
+|-------|-------|---------|
+| `accent` / `#ff4d2e` | Tipoff orange-red | CTAs, live indicators, key numbers |
+| `gold` / `#fbbf24` | Gold | Revenue, awards, highlights |
+| `bg` / `#0a0a0a` | Near-black | Page background |
+| `surface` / `#141414` | Dark card | Card backgrounds |
+| `font-display` | Bebas Neue | Headlines, scores, stat numbers |
+| `font-sans` | Inter | Body copy, UI labels |
+| `font-mono` | JetBrains Mono | PIN codes, token strings, stats tables |
+
+CSS component classes live in `src/app/globals.css`:
+`.btn`, `.btn-primary`, `.btn-secondary`, `.card`, `.card-hover`, `.badge`, `.badge-accent`,
+`.input`, `.live-dot`, `.section-eyebrow`, `.skeleton`, `.text-gradient`
+
+Mobile-first everywhere. Minimum touch target: `44px` (`min-h-touch`).
+
+---
+
+## AI Pipeline
+
+### Game Recaps (`lib/ai/index.ts`)
+1. Game → `status = 'final'`
+2. Edge function queries box score + game events
+3. Structured prompt → `claude-sonnet-4-6`
+4. Returns `{ headline, subhead, body, star_player_id }`
+5. Saved to `game_recaps`, marked `published = false`
+6. Director reviews → publish
+
+Cost: ~$0.02/recap with Sonnet.
+
+### Scorebook OCR
+1. Photo uploaded → Supabase Storage
+2. Claude Vision API + structured extraction prompt
+3. Returns player-by-player stats + confidence scores
+4. Fields below 80% confidence flagged for human review
+5. Director confirms → events written to `game_events`
+
+Cost: ~$0.05–0.10/scorebook.
+
+---
+
+## Monetization Summary
+
+| Stream | Model |
+|--------|-------|
+| Platform fees | % of every registration — primary revenue |
+| Tournament fees | 5% of entry, capped $999/event |
+| Pro subscription | $49/mo — AI, OCR, branding, reduced fees |
+| Free tier | 1 league, 20 players — demo only |
+
+**Year 1 target:** 100 paying directors, ~$70K platform fee revenue.
+**Year 3 target:** 1,200 directors, ~$1.4M ARR. See `business-plan.md`.
+
+---
+
+## Current Status & Build Order
+
+**Status:** Early beta. Chicago beachhead. Building toward first 30 paying directors.
+
+**12-week build order** (per `tech-architecture.md`):
+| Weeks | Deliverable |
+|-------|------------|
+| 1–2 | Auth, org setup, league/tournament wizard |
+| 3–4 | Teams, rosters, public pages |
+| 5–6 | Stripe Connect onboarding, registration flow |
+| 7–8 | Live scoring (lite) + scorekeeper handoff |
+| 9–10 | Full play-by-play + AI recaps |
+| 11–12 | Photo OCR + first 5 Chicago customers |
+
+**Post-MVP:** Referee management, SMS/email reminders, share graphics, custom branding.
+
+---
+
+## Key Files to Know
+
+| File | What it does |
+|------|-------------|
+| `src/app/page.tsx` | Public landing page — two front doors hero, pricing, waitlist form |
+| `src/app/dashboard/page.tsx` | Director dashboard — leagues, upcoming games, revenue |
+| `src/app/api/waitlist/route.ts` | POST endpoint — captures email into `waitlist` table |
+| `src/lib/stripe/index.ts` | Fee calc + Checkout + Connect + Pro subscription |
+| `src/lib/ai/index.ts` | Claude recap + OCR helpers |
+| `src/lib/scheduling/round-robin.ts` | Circle-method round-robin generator |
+| `src/lib/brackets/index.ts` | Tournament bracket logic |
+| `src/types/database.ts` | All TS types + `Database` generic for Supabase client |
+| `supabase/migrations/001_initial_schema.sql` | Full Postgres schema, triggers, RLS policies |
+
+---
+
+## Strategy Notes
+
+- **Two front doors:** `/create` lets directors self-identify as league *or* tournament. Same underlying product, adapted UI.
+- **Distribute the work:** Players claim profiles, team managers manage rosters, scorekeepers enter scores. Director is never the bottleneck.
+- **Public pages are marketing:** Every public league/tournament page carries "Powered by Tipoff" → word of mouth.
+- **Data is the moat:** Years of player career stats and team history make leaving painful. Build this from day one.
+- **AI is the wedge:** Recaps and OCR get directors to try. Payments and scheduling keep them.
+
+Full strategy: `business-plan.md` | `master-doc.md` | `tech-architecture.md`
+
+---
+
+_Last updated: 2026-05-20
