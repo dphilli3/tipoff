@@ -23,7 +23,7 @@ import {
 const PROBLEMS = [
   {
     icon: '📋',
-    title: 'Spreadsheet Hell',
+    title: 'Scheduling Overload',
     description:
       'Juggling 12 tabs — schedules, rosters, standings, scores — just to run a single season.',
   },
@@ -104,13 +104,13 @@ const PRICING_PLANS = [
     name: 'Free',
     price: '0',
     period: 'forever',
-    description: 'Try it out with one league.',
+    description: 'For free leagues, church programs, and community orgs.',
     features: [
-      '1 active league',
-      'Up to 20 players',
-      'Live scoring',
-      'Basic standings',
-      'Player profiles',
+      '1 active league or tournament',
+      'Unlimited players',
+      'Live scoring & standings',
+      'Scorekeeper handoff (QR / PIN)',
+      'Public league pages & player profiles',
       'No payment collection',
     ],
     cta: 'Start for free',
@@ -157,6 +157,10 @@ const PRICING_PLANS = [
 ]
 
 const FAQS = [
+  {
+    q: 'Does Tipoff work for AAU programs?',
+    a: "Yes. AAU programs can use Tipoff for league play, standalone tournaments, or both. Age-based divisions (U-12, U-14, U-16, U-18) are built in. Registration fees are collected directly into your Stripe account — we never hold funds. Directors running multiple age groups can run them as separate divisions under one league.",
+  },
   {
     q: 'Do players need to download an app?',
     a: "No. Everything is web-based. Players can view schedules, stats, and standings from any browser. Scorekeepers get a link via QR code, PIN, or SMS — no download required. Directors have a full web dashboard.",
@@ -343,7 +347,7 @@ function HeroSection() {
 
         {/* Subhead */}
         <p className="text-lg md:text-xl text-text-secondary max-w-2xl mx-auto mb-10 leading-relaxed">
-          Two front doors, one platform. Run a <strong className="text-text">rec league</strong> or a <strong className="text-text">weekend tournament</strong> — same setup, same dashboard. Registrations, schedules, brackets, live scoring, AI recaps. Replace your spreadsheets.
+          Two front doors, one platform. Run a <strong className="text-text">rec league</strong>, <strong className="text-text">AAU program</strong>, or <strong className="text-text">weekend tournament</strong> — same setup, same dashboard. Registrations, schedules, brackets, live scoring, AI recaps. Replace your clipboards.
         </p>
 
         {/* CTAs */}
@@ -480,8 +484,8 @@ function ProblemSection() {
             SHOULDN'T BE THIS HARD
           </h2>
           <p className="text-text-secondary max-w-2xl mx-auto">
-            Most rec league directors are volunteers spending 10+ hours a week on logistics
-            that should take minutes. Sound familiar?
+            Most rec league directors, AAU program managers, and tournament organizers spend
+            10+ hours a week on logistics that should take minutes. Sound familiar?
           </p>
         </div>
 
@@ -882,8 +886,8 @@ function CTASection() {
           <span className="text-gradient">ELEVATED.</span>
         </h2>
         <p className="text-text-secondary text-lg mb-10 max-w-xl mx-auto">
-          Be one of the first directors to replace your spreadsheets with Tipoff. Set up your
-          first league or tournament in under 10 minutes — free.
+          Be one of the first directors to run your league, AAU program, or tournament on
+          Tipoff. Set up in under 10 minutes — free.
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <Link href="/signup" className="btn btn-primary btn-lg w-full sm:w-auto">

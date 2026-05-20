@@ -4,7 +4,7 @@ import 'server-only'
  * Tipoff — Stripe utilities + platform fee calculation
  *
  * Fee structure (per tech-architecture.md / README):
- *   Free tier:    1 league, 20 players, no payment collection
+ *   Free tier:    1 active league or tournament, unlimited players, no payment collection
  *   Community:    2% + $0.50 per registration
  *   Standard:     4% + $0.50 per registration  ← default
  *   Premium:      5% + $1.00 per registration
