@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(git commit *)",
+            "statusMessage": "Checking CLAUDE.md...",
+            "command": "staged=$(git diff --cached --name-only 2>/dev/null); if [ -z \"$staged\" ]; then echo '{}'; exit 0; fi; if echo \"$staged\" | grep -qvE '^(CLAUDE\\.md|public/brand/.*|.*\\.(svg|png|jpg|ico|lock))$'; then echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"REMINDER: This commit includes source changes. Before finalizing, check whether CLAUDE.md needs to reflect them — new pages or routes, changed flows, updated build order progress, or new key files to document.\"}}'; else echo '{}'; fi"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -21,7 +21,8 @@ export default function SignupPage({
 
       <div className="relative w-full max-w-sm">
         <Link href="/" className="flex justify-center mb-8 min-h-0">
-          <span className="font-display text-3xl text-accent tracking-wider">TIPOFF</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/tipoff-lockup-dark.svg" alt="Tipoff" className="h-10 w-auto" />
         </Link>
 
         <div className="bg-surface border border-border rounded-2xl p-8">

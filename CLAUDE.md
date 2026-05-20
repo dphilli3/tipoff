@@ -369,10 +369,28 @@ Cost: ~$0.05–0.10/scorebook.
 
 **Status:** Early beta. Chicago beachhead. Building toward first 30 paying directors.
 
+**What's been shipped:**
+- Auth flow: signup → email confirm → `/api/auth/callback` → `/dashboard` (fixed callback URL bug)
+- Free tier policy: 1 active league/tournament, unlimited players, no payment collection
+  (upgrade trigger = wanting more simultaneous leagues OR payment collection)
+- Landing page: AAU added as third stream (hero, problem section, FAQ, CTA)
+- Landing page: "Scheduling Overload" replaces old aggressive copy; "See how it works" CTA
+- Beta confirmation page at `/dashboard/onboarding` — holding page while onboarding is manual
+- Brand assets: all hardcoded text logos replaced with SVGs from `public/brand/`
+  - `tipoff-mark.svg` — landing page nav + footer, beta confirmation page
+  - `tipoff-lockup-dark.svg` — login, signup, dashboard nav
+- Hook: `.claude/settings.json` reminds Claude to update CLAUDE.md before every git commit
+
+**Post-signup flow (current):**
+1. Signup → email confirm → `/api/auth/callback` → `/dashboard`
+2. No org found → `OnboardingPrompt` ("You're in early access") → `/dashboard/onboarding`
+3. `/dashboard/onboarding` = beta holding page — directs to email for personal onboarding
+   → `/dashboard/onboarding/page.tsx` — replace this with real wizard when volume justifies it
+
 **12-week build order** (per `tech-architecture.md`):
 | Weeks | Deliverable |
 |-------|------------|
-| 1–2 | Auth, org setup, league/tournament wizard |
+| 1–2 | Auth ✅, beta onboarding holding page ✅, org setup wizard 🔲, league wizard 🔲 |
 | 3–4 | Teams, rosters, public pages |
 | 5–6 | Stripe Connect onboarding, registration flow |
 | 7–8 | Live scoring (lite) + scorekeeper handoff |
