@@ -244,6 +244,9 @@ Premium tier:    5% + $1.00 per registration  (showcases, pro-am, high-end AAU)
 Tournaments:     5% of entry fee, capped at $999 per event
 
 Pro subscription: $49/mo — unlimited AI recaps, OCR, custom branding, reduced fees
+
+Free tier:       1 active league or tournament, unlimited players, no payment collection
+                 → upgrade trigger is growth (more simultaneous leagues) or payments
 ```
 
 Money flows directly to the director's Stripe Connect account.

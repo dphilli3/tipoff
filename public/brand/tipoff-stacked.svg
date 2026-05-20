@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080">
+  <defs>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff4d2e" stop-opacity="0.55"/>
+      <stop offset="40%" stop-color="#ff4d2e" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#ff4d2e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1080" height="1080" fill="#0a0a0a"/>
+  <circle cx="540" cy="367" r="486" fill="url(#halo)"/>
+  <rect x="367" y="194" width="346" height="346" rx="78" fill="#ff4d2e"/>
+  <text x="540" y="496" text-anchor="middle" font-family="'Bebas Neue', Impact, sans-serif" font-size="270" fill="#0a0a0a">T</text>
+  <text x="540" y="767" text-anchor="middle" font-family="'Bebas Neue', Impact, sans-serif" font-size="173" letter-spacing="10" fill="#fafafa">TIPOFF</text>
+</svg>
