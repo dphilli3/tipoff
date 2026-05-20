@@ -910,11 +910,9 @@ function Footer() {
       <div className="max-w-5xl mx-auto">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
           <div className="col-span-2 md:col-span-1">
-            <div className="flex items-center gap-2 mb-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/tipoff-mark.svg" alt="" className="h-7 w-7 rounded-lg flex-shrink-0" aria-hidden="true" />
-              <span className="font-display text-2xl text-accent tracking-wider">TIPOFF</span>
-            </div>
+            {/* lockup-dark: 4:1 horizontal with mark + wordmark, no separate text needed */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/tipoff-lockup-dark.svg" alt="Tipoff" className="h-7 w-auto mb-3" />
             <p className="text-sm text-text-muted leading-relaxed">
               The OS for grassroots basketball. Built by directors, for directors.
             </p>
