@@ -13,8 +13,9 @@ export default async function OnboardingPage() {
   return (
     <div className="flex flex-col items-center justify-center min-h-[70vh] text-center px-4">
       {/* Icon */}
+      {/* profile: clean centered mark on dark bg, app-native feel for in-product moments */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/tipoff-mark.svg" alt="Tipoff" className="w-20 h-20 rounded-2xl mb-8 shadow-lg shadow-accent/30" />
+      <img src="/brand/tipoff-profile.svg" alt="Tipoff" className="w-24 h-24 rounded-2xl mb-8" />
 
       {/* Headline */}
       <h1 className="font-display text-5xl md:text-6xl text-text leading-none mb-4">

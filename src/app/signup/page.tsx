@@ -21,8 +21,9 @@ export default function SignupPage({
 
       <div className="relative w-full max-w-sm">
         <Link href="/" className="flex justify-center mb-8 min-h-0">
+          {/* stacked: 1:1 square with orange glow halo, dark bg blends — sets mood for auth */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/tipoff-lockup-dark.svg" alt="Tipoff" className="h-10 w-auto" />
+          <img src="/brand/tipoff-stacked.svg" alt="Tipoff" className="h-28 w-28 rounded-2xl" />
         </Link>
 
         <div className="bg-surface border border-border rounded-2xl p-8">
