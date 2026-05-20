@@ -22,7 +22,9 @@ export default function LoginPage({
       <div className="relative w-full max-w-sm">
         {/* Logo */}
         <Link href="/" className="flex justify-center mb-8 min-h-0">
-          <span className="font-display text-3xl text-accent tracking-wider">TIPOFF</span>
+          {/* stacked: 1:1 square with orange glow halo, dark bg blends — sets mood for auth */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/tipoff-stacked.svg" alt="Tipoff" className="h-28 w-28 rounded-2xl" />
         </Link>
 
         {/* Card */}

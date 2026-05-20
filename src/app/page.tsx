@@ -291,6 +291,8 @@ function NavBar() {
   return (
     <nav className="fixed top-0 inset-x-0 z-50 h-16 flex items-center justify-between px-4 md:px-8 border-b border-border/50 bg-bg/80 backdrop-blur-md">
       <Link href="/" className="flex items-center gap-2 min-h-0">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/tipoff-mark.svg" alt="" className="h-8 w-8 rounded-xl flex-shrink-0" aria-hidden="true" />
         <span className="font-display text-2xl text-accent tracking-wider">TIPOFF</span>
       </Link>
 
@@ -908,9 +910,11 @@ function Footer() {
       <div className="max-w-5xl mx-auto">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
           <div className="col-span-2 md:col-span-1">
-            <span className="font-display text-2xl text-accent tracking-wider block mb-3">TIPOFF</span>
+            {/* lockup-dark: 4:1 horizontal with mark + wordmark, no separate text needed */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/tipoff-lockup-dark.svg" alt="Tipoff" className="h-7 w-auto mb-3" />
             <p className="text-sm text-text-muted leading-relaxed">
-              The OS for grassroots basketball. Built by directors, for directors.
+              The OS for grassroots basketball. Run your gym from your phone.
             </p>
           </div>
 
