@@ -910,7 +910,7 @@ function PricingSection() {
 function FAQSection() {
   return (
     <section id="faq" className="py-24 px-4">
-      <div className="max-w-3xl mx-auto">
+      <div className="max-w-5xl mx-auto">
         <div className="text-center mb-16">
           <p className="section-eyebrow mb-3">FAQ</p>
           <h2 className="font-display text-5xl md:text-6xl text-text leading-none">
@@ -918,7 +918,7 @@ function FAQSection() {
           </h2>
         </div>
 
-        <div className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
           {FAQS.map((faq) => (
             <details
               key={faq.q}
@@ -926,7 +926,7 @@ function FAQSection() {
             >
               <summary className="flex items-center justify-between px-6 py-5 cursor-pointer list-none font-semibold text-text text-sm hover:text-accent transition-colors min-h-touch">
                 {faq.q}
-                <ChevronDown className="w-4 h-4 text-text-muted group-open:rotate-180 transition-transform flex-shrink-0" />
+                <ChevronDown className="w-4 h-4 text-text-muted group-open:rotate-180 transition-transform flex-shrink-0 ml-3" />
               </summary>
               <div className="px-6 pb-5 text-sm text-text-secondary leading-relaxed">
                 {faq.a}
