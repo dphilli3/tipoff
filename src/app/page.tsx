@@ -206,7 +206,17 @@ const STATS = [
 
 /* ─── Components ─────────────────────────────────────────────────────────── */
 
-function WaitlistForm() {
+function WaitlistForm({
+  source = 'hero',
+  label = 'Not ready yet? Get updates when we launch.',
+  buttonText = 'Notify me',
+  centered = true,
+}: {
+  source?: string
+  label?: string
+  buttonText?: string
+  centered?: boolean
+}) {
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [message, setMessage] = useState('')
@@ -218,7 +228,7 @@ function WaitlistForm() {
       const res = await fetch('/api/waitlist', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, source: 'hero' }),
+        body: JSON.stringify({ email, source }),
       })
       const data = await res.json()
       if (res.ok) {
@@ -237,7 +247,7 @@ function WaitlistForm() {
 
   if (status === 'success') {
     return (
-      <div className="flex items-center justify-center gap-2 text-sm text-success mb-4">
+      <div className={`flex items-center gap-2 text-sm text-success mb-4 ${centered ? 'justify-center' : ''}`}>
         <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
         {message}
       </div>
@@ -246,8 +256,8 @@ function WaitlistForm() {
 
   return (
     <div className="mb-4">
-      <p className="text-xs text-text-muted mb-2">Not ready yet? Get updates when we launch.</p>
-      <form onSubmit={handleSubmit} className="flex items-center gap-2 max-w-sm mx-auto">
+      <p className={`text-xs text-text-muted mb-2 ${centered ? 'text-center' : ''}`}>{label}</p>
+      <form onSubmit={handleSubmit} className={`flex items-center gap-2 max-w-sm ${centered ? 'mx-auto' : ''}`}>
         <div className="relative flex-1">
           <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted pointer-events-none" />
           <input
@@ -264,11 +274,11 @@ function WaitlistForm() {
           disabled={status === 'loading'}
           className="btn btn-secondary btn-sm flex-shrink-0 whitespace-nowrap"
         >
-          {status === 'loading' ? 'Saving…' : 'Notify me'}
+          {status === 'loading' ? 'Saving…' : buttonText}
         </button>
       </form>
       {status === 'error' && (
-        <p className="text-xs text-error mt-1 text-center">{message}</p>
+        <p className={`text-xs text-error mt-1 ${centered ? 'text-center' : ''}`}>{message}</p>
       )}
     </div>
   )
@@ -642,6 +652,21 @@ function PlayerParentSection() {
           </div>
 
         </div>
+
+        {/* Waitlist capture for players and parents */}
+        <div className="mt-12 pt-10 border-t border-border text-center">
+          <p className="font-semibold text-text mb-1">Not on Tipoff yet?</p>
+          <p className="text-sm text-text-secondary mb-6">
+            Drop your email and we'll reach out when a league in your area goes live.
+          </p>
+          <WaitlistForm
+            source="player_parent"
+            label=""
+            buttonText="Notify me"
+            centered={true}
+          />
+        </div>
+
       </div>
     </section>
   )
