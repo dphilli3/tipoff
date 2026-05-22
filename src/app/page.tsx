@@ -361,11 +361,19 @@ function HeroSection() {
             Start your free league
             <ArrowRight className="w-5 h-5" />
           </Link>
-          <Link href="#for-players" className="btn btn-secondary btn-lg w-full sm:w-auto">
+          <Link href="#player-waitlist" className="btn btn-secondary btn-lg w-full sm:w-auto">
             I'm a player or parent
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
+
+        {/* Demo nudge */}
+        <p className="text-xs text-text-muted mb-6">
+          Curious what it looks like?{' '}
+          <Link href="/south-side-hoops/mens-spring-2026" className="text-accent hover:underline">
+            See a live demo league →
+          </Link>
+        </p>
 
         {/* Waitlist email capture */}
         <WaitlistForm />
@@ -652,7 +660,7 @@ function PlayerParentSection() {
         </div>
 
         {/* Waitlist capture for players and parents */}
-        <div className="mt-12 pt-10 border-t border-border text-center">
+        <div id="player-waitlist" className="mt-12 pt-10 border-t border-border text-center">
           <p className="font-semibold text-text mb-1">Not on Tipoff yet?</p>
           <p className="text-sm text-text-secondary mb-6">
             Drop your email and we'll reach out when a league in your area goes live.
