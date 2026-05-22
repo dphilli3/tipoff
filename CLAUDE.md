@@ -380,6 +380,10 @@ Cost: ~$0.05–0.10/scorebook.
   - `tipoff-mark.svg` — landing page nav + footer, beta confirmation page
   - `tipoff-lockup-dark.svg` — login, signup, dashboard nav
 - Hook: `.claude/settings.json` reminds Claude to update CLAUDE.md before every git commit
+- Landing page: three-audience reframe — hero speaks to directors, players, and parents; new "For Players & Parents"
+  split section with player career profile mock and parent live score mock; AI recap section reframed around
+  the player as protagonist (not director); player/parent FAQ entries added; testimonials removed;
+  em dashes cleaned up to conservative use only
 
 **Post-signup flow (current):**
 1. Signup → email confirm → `/api/auth/callback` → `/dashboard`
@@ -417,16 +421,54 @@ Cost: ~$0.05–0.10/scorebook.
 
 ---
 
+## Audience Model
+
+Tipoff has **three distinct audiences** — not one. Conflating them leads to wrong product and copy decisions.
+
+```
+Directors  — the customer. Pay, sign up, run the product. Motivated by saving time and looking professional.
+Players    — the daily user. Check stats, own career profiles, share recaps. Motivated by recognition and record.
+Parents    — the passive follower. Track live scores, read game recaps, follow schedules. Motivated by their kid.
+```
+
+**The viral flywheel runs through players and parents, not directors:**
+Director sets up league → Players register → Game happens → AI recap auto-generates →
+**Player shares recap** → Parent reposts it → New players find Tipoff →
+They tell their next director: *"Make sure the league uses Tipoff."*
+
+**Players are the growth engine, not the acquisition channel — at least early on.**
+Players can't onboard themselves. A director must come first. The stages:
+
+| Stage | Who drives it |
+|-------|--------------|
+| **Early** (now) | Director-led. Go get directors directly. Players can't pull yet — nothing to pull toward. |
+| **Growth** | Player-pulled. Players who've had stats tracked ask their *next* director to use Tipoff. |
+| **Maturity** | Player-demanded. Enough density in a market that directors who don't use Tipoff lose players to leagues that do. |
+
+Career stats persistence is the key mechanism: because stats follow a player *across leagues*, their
+loyalty to Tipoff outlasts any single director relationship. A player who had a great season documented
+on Tipoff will ask for it specifically the next time they join a new league.
+
+**Mental model: Tipoff is a news outlet and source of truth for grassroots basketball.**
+Every game has a recap (news story). Every player has a profile (bio page). Every team has a roster.
+Standings are live. Schedules are up to date. This is what local radio used to do for high school sports —
+now it's app-native and AI-generated.
+
+When building features or writing copy, ask: does this serve the director, the player, or the parent?
+Features often serve all three from different angles. Don't default to director-only framing.
+
+---
+
 ## Strategy Notes
 
 - **Two front doors:** `/create` lets directors self-identify as league *or* tournament. Same underlying product, adapted UI.
 - **Distribute the work:** Players claim profiles, team managers manage rosters, scorekeepers enter scores. Director is never the bottleneck.
 - **Public pages are marketing:** Every public league/tournament page carries "Powered by Tipoff" → word of mouth.
 - **Data is the moat:** Years of player career stats and team history make leaving painful. Build this from day one.
-- **AI is the wedge:** Recaps and OCR get directors to try. Payments and scheduling keep them.
+- **AI is the wedge:** Recaps and OCR get directors to try. The stats page keeps players. Live scores keep parents.
 
 Full strategy: `business-plan.md` | `master-doc.md` | `tech-architecture.md`
 
 ---
 
-_Last updated: 2026-05-20
+_Last updated: 2026-05-21
