@@ -1,10 +1,11 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { format, parseISO } from 'date-fns'
 import { createClient } from '@/lib/supabase/server'
-import { formatGameDateTime, formatShortDate } from '@/lib/utils/format'
+import { formatTime } from '@/lib/utils/format'
 import { Badge, GameStatusBadge } from '@/components/ui/badge'
-import type { League, Organization, GameStatus } from '@/types/database'
+import type { League, Organization, GameStatus, PlayerCareerStats } from '@/types/database'
 
 /* ─── Local Types ─────────────────────────────────────────────────────────── */
 
@@ -49,6 +50,11 @@ interface GameRow {
   away_team: { id: string; name: string } | null
 }
 
+type LeaderRow = Pick<
+  PlayerCareerStats,
+  'player_id' | 'display_name' | 'games_played' | 'total_points' | 'total_rebounds' | 'total_assists'
+>
+
 /* ─── Helpers ─────────────────────────────────────────────────────────────── */
 
 function winPct(wins: number, losses: number): string {
@@ -71,6 +77,11 @@ function sortTeams(teams: TeamRow[]): TeamRow[] {
   })
 }
 
+function perGame(total: number, gp: number): number {
+  if (gp === 0) return 0
+  return total / gp
+}
+
 /* ─── Metadata ────────────────────────────────────────────────────────────── */
 
 export async function generateMetadata({
@@ -86,7 +97,7 @@ export async function generateMetadata({
     supabase.from('leagues').select('name').eq('slug', leagueSlug).single(),
   ])
 
-  const org = orgData as { name: string } | null
+  const org    = orgData as { name: string } | null
   const league = leagueData as { name: string } | null
 
   if (!org || !league) return {}
@@ -128,22 +139,13 @@ export default async function LeaguePage({
   const league = leagueData as LeagueSlim | null
   if (!league || !league.is_public) notFound()
 
-  // 3 — Divisions
-  const { data: divisionsData } = await supabase
-    .from('divisions')
-    .select('id, name')
-    .eq('league_id', league.id)
-    .order('name')
-
-  const divisions = (divisionsData ?? []) as DivisionRow[]
-  const divisionIds = divisions.map((d) => d.id)
-
-  // 4 — Teams + upcoming games + recent results (parallel)
-  const [teamsRes, upcomingRes, recentRes] = await Promise.all([
+  // 3 — Divisions + games (parallel)
+  const [divisionsRes, upcomingRes, recentRes] = await Promise.all([
     supabase
-      .from('teams')
-      .select('id, name, division_id, wins, losses, draws, points_for, points_against')
-      .in('division_id', divisionIds.length ? divisionIds : ['__none__']),
+      .from('divisions')
+      .select('id, name')
+      .eq('league_id', league.id)
+      .order('name'),
 
     supabase
       .from('games')
@@ -170,9 +172,41 @@ export default async function LeaguePage({
       .limit(8),
   ])
 
-  const teams = (teamsRes.data ?? []) as TeamRow[]
+  const divisions    = (divisionsRes.data ?? []) as DivisionRow[]
+  const divisionIds  = divisions.map((d) => d.id)
   const upcomingGames = (upcomingRes.data ?? []) as unknown as GameRow[]
-  const recentGames = (recentRes.data ?? []) as unknown as GameRow[]
+  const recentGames   = (recentRes.data  ?? []) as unknown as GameRow[]
+
+  // 4 — Teams
+  const { data: teamsData } = await supabase
+    .from('teams')
+    .select('id, name, division_id, wins, losses, draws, points_for, points_against')
+    .in('division_id', divisionIds.length ? divisionIds : ['__none__'])
+
+  const teams = (teamsData ?? []) as TeamRow[]
+  const teamIds = teams.map((t) => t.id)
+
+  // 5 — League leaders (team_members → player_ids → career stats)
+  let leagueLeaders: LeaderRow[] = []
+  if (teamIds.length) {
+    const { data: memberData } = await supabase
+      .from('team_members')
+      .select('player_id')
+      .in('team_id', teamIds)
+      .is('left_at', null)
+
+    const playerIds = [...new Set((memberData ?? []).map((m: { player_id: string }) => m.player_id))]
+
+    if (playerIds.length) {
+      const { data: leadersData } = await supabase
+        .from('player_career_stats')
+        .select('player_id, display_name, games_played, total_points, total_rebounds, total_assists')
+        .in('player_id', playerIds)
+        .gt('games_played', 0)
+
+      leagueLeaders = (leadersData ?? []) as LeaderRow[]
+    }
+  }
 
   // Group + sort teams by division
   const teamsByDivision = divisions.reduce<Record<string, TeamRow[]>>((acc, div) => {
@@ -180,7 +214,13 @@ export default async function LeaguePage({
     return acc
   }, {})
 
-  const isTournament = league.league_type === 'tournament'
+  const isTournament   = league.league_type === 'tournament'
+  const hasLeaders     = leagueLeaders.length >= 3
+
+  // Pre-sort leaders for each stat category
+  const topScorers   = [...leagueLeaders].sort((a, b) => perGame(Number(b.total_points),   Number(b.games_played)) - perGame(Number(a.total_points),   Number(a.games_played))).slice(0, 3)
+  const topRebounders = [...leagueLeaders].sort((a, b) => perGame(Number(b.total_rebounds), Number(b.games_played)) - perGame(Number(a.total_rebounds), Number(a.games_played))).slice(0, 3)
+  const topAssists   = [...leagueLeaders].sort((a, b) => perGame(Number(b.total_assists),   Number(b.games_played)) - perGame(Number(a.total_assists),   Number(a.games_played))).slice(0, 3)
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-12">
@@ -203,10 +243,10 @@ export default async function LeaguePage({
         </h1>
 
         {(league.season_start || league.season_end) && (
-          <p className="text-text-secondary text-sm">
-            {league.season_start ? formatShortDate(league.season_start) : ''}
+          <p className="text-text-secondary text-sm font-mono">
+            {league.season_start ? format(parseISO(league.season_start), 'MMM d, yyyy') : ''}
             {league.season_start && league.season_end ? ' – ' : ''}
-            {league.season_end ? formatShortDate(league.season_end) : ''}
+            {league.season_end   ? format(parseISO(league.season_end),   'MMM d, yyyy') : ''}
           </p>
         )}
 
@@ -220,6 +260,7 @@ export default async function LeaguePage({
         {[
           { label: 'Schedule', href: '#schedule' },
           ...(!isTournament ? [{ label: 'Standings', href: '#standings' }] : []),
+          ...(hasLeaders ? [{ label: 'Leaders', href: '#leaders' }] : []),
           { label: 'Teams', href: '#teams' },
         ].map((item) => (
           <a
@@ -244,7 +285,11 @@ export default async function LeaguePage({
               <div className="space-y-2">
                 <p className="section-eyebrow">Upcoming</p>
                 {upcomingGames.map((game) => (
-                  <GameCard key={game.id} game={game} href={`/${orgSlug}/${leagueSlug}/games/${game.id}`} />
+                  <GameCard
+                    key={game.id}
+                    game={game}
+                    href={`/${orgSlug}/${leagueSlug}/games/${game.id}`}
+                  />
                 ))}
               </div>
             )}
@@ -252,7 +297,12 @@ export default async function LeaguePage({
               <div className="space-y-2">
                 <p className="section-eyebrow">Recent Results</p>
                 {recentGames.map((game) => (
-                  <GameCard key={game.id} game={game} showScore href={`/${orgSlug}/${leagueSlug}/games/${game.id}`} />
+                  <GameCard
+                    key={game.id}
+                    game={game}
+                    showScore
+                    href={`/${orgSlug}/${leagueSlug}/games/${game.id}`}
+                  />
                 ))}
               </div>
             )}
@@ -300,7 +350,14 @@ export default async function LeaguePage({
                               className="border-b border-border last:border-0 hover:bg-surface-2 transition-colors"
                             >
                               <td className="px-4 py-3 text-xs text-text-muted font-mono">{i + 1}</td>
-                              <td className="px-2 py-3 font-semibold text-text">{team.name}</td>
+                              <td className="px-2 py-3">
+                                <Link
+                                  href={`/${orgSlug}/${leagueSlug}/teams/${team.id}`}
+                                  className="font-semibold text-text hover:text-accent transition-colors"
+                                >
+                                  {team.name}
+                                </Link>
+                              </td>
                               <td className="px-3 py-3 text-center font-display text-xl text-text leading-none">{team.wins}</td>
                               <td className="px-3 py-3 text-center font-display text-xl text-text-secondary leading-none">{team.losses}</td>
                               <td className="px-3 py-3 text-center text-xs text-text-secondary font-mono hidden sm:table-cell">
@@ -328,6 +385,53 @@ export default async function LeaguePage({
         </section>
       )}
 
+      {/* ── League Leaders ── */}
+      {hasLeaders && (
+        <section id="leaders" className="scroll-mt-28 space-y-6">
+          <h2 className="font-display text-2xl text-text">LEAGUE LEADERS</h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[
+              { label: 'Points',   avgLabel: 'PPG', rows: topScorers,    key: 'total_points'   as const },
+              { label: 'Rebounds', avgLabel: 'RPG', rows: topRebounders, key: 'total_rebounds' as const },
+              { label: 'Assists',  avgLabel: 'APG', rows: topAssists,    key: 'total_assists'  as const },
+            ].map(({ label, avgLabel, rows, key }) => (
+              <div key={label} className="bg-surface border border-border rounded-xl overflow-hidden">
+                <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+                  <p className="text-xs font-semibold text-text-muted uppercase tracking-widest">{label}</p>
+                  <span className="text-xs text-text-muted font-mono">{avgLabel}</span>
+                </div>
+                <div className="divide-y divide-border">
+                  {rows.map((player, idx) => {
+                    const gp  = Number(player.games_played)
+                    const avg = gp > 0 ? (Number(player[key]) / gp).toFixed(1) : '0.0'
+                    return (
+                      <Link key={player.player_id} href={`/players/${player.player_id}`}>
+                        <div className="px-4 py-3 flex items-center gap-3 hover:bg-surface-2 transition-colors">
+                          <span className={`font-display text-lg leading-none w-5 flex-shrink-0 ${
+                            idx === 0 ? 'text-accent' : 'text-text-muted'
+                          }`}>
+                            {idx + 1}
+                          </span>
+                          <span className="flex-1 text-sm font-medium text-text truncate">
+                            {player.display_name}
+                          </span>
+                          <span className={`font-display text-2xl leading-none ${
+                            idx === 0 ? 'text-accent' : 'text-text'
+                          }`}>
+                            {avg}
+                          </span>
+                        </div>
+                      </Link>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* ── Teams ── */}
       <section id="teams" className="scroll-mt-28 space-y-4">
         <h2 className="font-display text-2xl text-text">TEAMS</h2>
@@ -340,9 +444,11 @@ export default async function LeaguePage({
               <Link
                 key={team.id}
                 href={`/${orgSlug}/${leagueSlug}/teams/${team.id}`}
-                className="bg-surface border border-border hover:border-border-2 hover:bg-surface-2 rounded-xl p-4 space-y-1 transition-colors"
+                className="bg-surface border border-border hover:border-border-2 hover:bg-surface-2 rounded-xl p-4 space-y-1 transition-colors group"
               >
-                <p className="font-semibold text-text text-sm leading-snug">{team.name}</p>
+                <p className="font-semibold text-text text-sm leading-snug group-hover:text-accent transition-colors">
+                  {team.name}
+                </p>
                 <p className="font-display text-xl text-text-secondary leading-none">
                   {team.wins}–{team.losses}
                 </p>
@@ -368,23 +474,39 @@ function GameCard({
   href?: string
 }) {
   const isLive = game.status === 'in_progress'
+  const d      = parseISO(game.scheduled_at)
 
   const inner = (
-    <div className="bg-surface border border-border rounded-xl px-4 py-3 flex items-center justify-between gap-4 transition-colors hover:border-border-2 hover:bg-surface-2">
+    <div className="bg-surface border border-border rounded-xl px-4 py-3 flex items-center gap-4 transition-colors hover:border-border-2 hover:bg-surface-2">
+
+      {/* Day / date callout */}
+      <div className="flex-shrink-0 w-10 text-center">
+        <p className="text-xs text-text-muted uppercase font-mono tracking-wider leading-none">
+          {format(d, 'EEE')}
+        </p>
+        <p className="font-display text-2xl text-text leading-none mt-0.5">
+          {format(d, 'd')}
+        </p>
+      </div>
+
+      <div className="w-px h-8 bg-border flex-shrink-0" />
+
+      {/* Match info */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           {isLive && <span className="live-dot flex-shrink-0" />}
           <p className="text-sm font-medium text-text truncate">
             {game.home_team?.name ?? 'TBD'}
-            <span className="text-text-muted mx-1.5">vs</span>
+            <span className="text-text-muted mx-1.5 font-normal">vs</span>
             {game.away_team?.name ?? 'TBD'}
           </p>
         </div>
         <p className="text-xs text-text-muted mt-0.5">
-          {formatGameDateTime(game.scheduled_at)}
+          {formatTime(game.scheduled_at)}
         </p>
       </div>
 
+      {/* Score / badge */}
       <div className="flex items-center gap-3 flex-shrink-0">
         {(isLive || showScore) && (
           <span className="font-display text-xl text-accent leading-none">
@@ -393,6 +515,7 @@ function GameCard({
         )}
         <GameStatusBadge status={game.status} />
       </div>
+
     </div>
   )
 
