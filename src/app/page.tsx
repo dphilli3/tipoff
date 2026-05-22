@@ -362,21 +362,6 @@ function HeroSection() {
         {/* Waitlist email capture */}
         <WaitlistForm />
 
-        {/* Social proof */}
-        <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-text-muted mt-8">
-          <span className="flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-success flex-shrink-0" />
-            No credit card required
-          </span>
-          <span className="flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-success flex-shrink-0" />
-            Setup in under 10 minutes
-          </span>
-          <span className="flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-success flex-shrink-0" />
-            Cancel anytime
-          </span>
-        </div>
       </div>
 
     </section>
