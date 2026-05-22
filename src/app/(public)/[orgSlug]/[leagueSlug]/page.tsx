@@ -174,8 +174,11 @@ export default async function LeaguePage({
 
   const divisions    = (divisionsRes.data ?? []) as DivisionRow[]
   const divisionIds  = divisions.map((d) => d.id)
-  const upcomingGames = (upcomingRes.data ?? []) as unknown as GameRow[]
+  const allUpcoming   = (upcomingRes.data ?? []) as unknown as GameRow[]
   const recentGames   = (recentRes.data  ?? []) as unknown as GameRow[]
+
+  const liveGames     = allUpcoming.filter((g) => g.status === 'in_progress')
+  const upcomingGames = allUpcoming.filter((g) => g.status === 'scheduled')
 
   // 4 — Teams
   const { data: teamsData } = await supabase
@@ -277,10 +280,26 @@ export default async function LeaguePage({
       <section id="schedule" className="scroll-mt-28 space-y-6">
         <h2 className="font-display text-2xl text-text">SCHEDULE</h2>
 
-        {upcomingGames.length === 0 && recentGames.length === 0 ? (
+        {liveGames.length === 0 && upcomingGames.length === 0 && recentGames.length === 0 ? (
           <p className="text-text-muted text-sm">No games scheduled yet.</p>
         ) : (
           <div className="space-y-8">
+            {liveGames.length > 0 && (
+              <div className="space-y-2">
+                <p className="section-eyebrow flex items-center gap-2">
+                  <span className="live-dot" />
+                  Live Now
+                </p>
+                {liveGames.map((game) => (
+                  <GameCard
+                    key={game.id}
+                    game={game}
+                    showScore
+                    href={`/${orgSlug}/${leagueSlug}/games/${game.id}`}
+                  />
+                ))}
+              </div>
+            )}
             {upcomingGames.length > 0 && (
               <div className="space-y-2">
                 <p className="section-eyebrow">Upcoming</p>

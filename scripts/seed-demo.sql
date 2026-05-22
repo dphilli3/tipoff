@@ -31,7 +31,7 @@ select o.id,
   'season', 'round_robin', 'standard', 40, 4,
   '2026-04-05', '2026-07-20',
   false, 0, 'standard', true, true, 0,
-  'Chicago''s premier rec league. 8 teams, 10-week season, AI-powered game recaps.'
+  'Chicago''s premier rec league. 8 teams, 10-week season, AI-powered game recaps.'å
 from organizations o where o.slug = 'south-side-hoops'
 on conflict do nothing;
 
@@ -226,6 +226,37 @@ begin
        'scheduled', 0, 0, 1, null,  0,0,0,0, 0,0,0,0,  gen_random_uuid()::text),
       (v_league_id, t_hyde,  t_bulls, now()+interval '10 days'+time '19:00',
        'scheduled', 0, 0, 1, null,  0,0,0,0, 0,0,0,0,  gen_random_uuid()::text);
+  end if;
+end $$;
+
+-- ─── LIVE GAME (in_progress — Wicker Park vs Pilsen, tied in Q3) ──────────
+do $$
+declare
+  v_league_id uuid;
+  t_wick      uuid;
+  t_pils      uuid;
+begin
+  select l.id into v_league_id from leagues l where l.slug = 'mens-spring-2026';
+  select id into t_wick from teams where name = 'Wicker Park Warriors' limit 1;
+  select id into t_pils from teams where name = 'Pilsen Playmakers'    limit 1;
+
+  -- Only insert if no live game already exists
+  if (select count(*) from games g
+      where g.league_id = v_league_id and g.status = 'in_progress') = 0 then
+    insert into games (
+      league_id, home_team_id, away_team_id, scheduled_at,
+      status, home_score, away_score, current_quarter, clock_seconds_remaining,
+      home_q1, home_q2, home_q3, home_q4,
+      away_q1, away_q2, away_q3, away_q4,
+      scorekeeper_link_token
+    ) values (
+      -- Game started ~40 min ago, currently tied 53–53 midway through Q3
+      v_league_id, t_wick, t_pils, now() - interval '40 minutes',
+      'in_progress', 53, 53, 3, 486,
+      22, 19, 12, 0,
+      18, 21, 14, 0,
+      gen_random_uuid()::text
+    );
   end if;
 end $$;
 
