@@ -276,13 +276,17 @@ function WaitlistForm() {
 
 function NavBar() {
   return (
-    <nav className="fixed top-0 inset-x-0 z-50 h-16 flex items-center justify-between px-4 md:px-8 border-b border-border/50 bg-bg/80 backdrop-blur-md">
-      <Link href="/" className="flex items-center gap-2 min-h-0">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/tipoff-mark.svg" alt="" className="h-8 w-8 rounded-xl flex-shrink-0" aria-hidden="true" />
-        <span className="font-display text-2xl text-accent tracking-wider">TIPOFF</span>
-      </Link>
+    <nav className="fixed top-0 inset-x-0 z-50 h-16 flex items-center px-4 md:px-8 border-b border-border/50 bg-bg/80 backdrop-blur-md">
+      {/* Left — logo */}
+      <div className="flex-1">
+        <Link href="/" className="flex items-center gap-2 min-h-0 w-fit">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/tipoff-mark.svg" alt="" className="h-8 w-8 rounded-xl flex-shrink-0" aria-hidden="true" />
+          <span className="font-display text-2xl text-accent tracking-wider">TIPOFF</span>
+        </Link>
+      </div>
 
+      {/* Center — nav links (truly centered) */}
       <div className="hidden md:flex items-center gap-8 text-sm text-text-secondary">
         <Link href="#features" className="hover:text-text transition-colors">Features</Link>
         <Link href="#for-players" className="hover:text-text transition-colors">For Players</Link>
@@ -290,7 +294,8 @@ function NavBar() {
         <Link href="#faq" className="hover:text-text transition-colors">FAQ</Link>
       </div>
 
-      <div className="flex items-center gap-3">
+      {/* Right — auth CTAs */}
+      <div className="flex-1 flex items-center justify-end gap-3">
         <Link href="/login" className="hidden md:inline-flex btn btn-ghost text-sm px-4 py-2">
           Sign in
         </Link>
@@ -1048,10 +1053,15 @@ function Footer() {
           <div>
             <h4 className="font-semibold text-text text-sm mb-4">Product</h4>
             <ul className="space-y-2">
-              {['Features', 'Pricing', 'Changelog', 'Roadmap'].map((l) => (
-                <li key={l}>
-                  <Link href="#" className="text-sm text-text-muted hover:text-text transition-colors">
-                    {l}
+              {[
+                { label: 'Features', href: '#features' },
+                { label: 'For Players', href: '#for-players' },
+                { label: 'Pricing', href: '#pricing' },
+                { label: 'FAQ', href: '#faq' },
+              ].map((l) => (
+                <li key={l.label}>
+                  <Link href={l.href} className="text-sm text-text-muted hover:text-text transition-colors">
+                    {l.label}
                   </Link>
                 </li>
               ))}
@@ -1061,10 +1071,14 @@ function Footer() {
           <div>
             <h4 className="font-semibold text-text text-sm mb-4">Company</h4>
             <ul className="space-y-2">
-              {['About', 'Blog', 'Privacy', 'Terms'].map((l) => (
-                <li key={l}>
-                  <Link href="#" className="text-sm text-text-muted hover:text-text transition-colors">
-                    {l}
+              {[
+                { label: 'Blog', href: '/blog' },
+                { label: 'Privacy', href: '/privacy' },
+                { label: 'Terms', href: '/terms' },
+              ].map((l) => (
+                <li key={l.label}>
+                  <Link href={l.href} className="text-sm text-text-muted hover:text-text transition-colors">
+                    {l.label}
                   </Link>
                 </li>
               ))}
@@ -1075,10 +1089,8 @@ function Footer() {
             <h4 className="font-semibold text-text text-sm mb-4">Support</h4>
             <ul className="space-y-2">
               {[
-                { label: 'Documentation', href: '#' },
                 { label: 'Contact', href: 'mailto:hello@tipoff.app' },
-                { label: 'Status', href: '#' },
-                { label: 'Twitter / X', href: '#' },
+                { label: 'Twitter / X', href: 'https://twitter.com/gettipoff' },
               ].map((l) => (
                 <li key={l.label}>
                   <Link href={l.href} className="text-sm text-text-muted hover:text-text transition-colors">
