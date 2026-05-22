@@ -362,6 +362,22 @@ function HeroSection() {
         {/* Waitlist email capture */}
         <WaitlistForm />
 
+        {/* Social proof */}
+        <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-text-muted mt-8">
+          <span className="flex items-center gap-1.5">
+            <CheckCircle2 className="w-4 h-4 text-success flex-shrink-0" />
+            No credit card required
+          </span>
+          <span className="flex items-center gap-1.5">
+            <CheckCircle2 className="w-4 h-4 text-success flex-shrink-0" />
+            Setup in under 10 minutes
+          </span>
+          <span className="flex items-center gap-1.5">
+            <CheckCircle2 className="w-4 h-4 text-success flex-shrink-0" />
+            Cancel anytime
+          </span>
+        </div>
+
       </div>
 
     </section>
@@ -370,7 +386,7 @@ function HeroSection() {
 
 function StatsSection() {
   return (
-    <section className="py-16 border-y border-border">
+    <section className="py-16 border-b border-border">
       <div className="max-w-5xl mx-auto px-4">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           {STATS.map((s) => (
