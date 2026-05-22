@@ -168,11 +168,11 @@ const FAQS = [
     a: "Yes. Once your director sets up your league on Tipoff, you'll get a link to claim your player profile. From there you can see your career stats across every season and league you've played in on Tipoff, all in one place. No app download required.",
   },
   {
-    q: 'Can parents follow along without making an account?',
+    q: 'Can parents follow games without an account?',
     a: "Absolutely. Every league and game on Tipoff has a public page. Share the link and anyone can follow live scores, view the schedule, and read game recaps without signing up for anything.",
   },
   {
-    q: 'Will my stats carry over if I join a different league on Tipoff?',
+    q: 'Do my stats carry over between leagues?',
     a: "Yes. Your player profile is tied to you, not the league. Every season you play on any Tipoff league rolls up into your career stats page. Think of it as your basketball résumé. It grows every season.",
   },
   {
