@@ -533,3 +533,10 @@ create policy "notifications_user_read" on notifications for select using (auth.
 
 -- Waitlist: anyone can insert
 create policy "waitlist_insert"         on waitlist for insert with check (true);
+
+-- ─── ROLE GRANTS ──────────────────────────────────────────────────────────
+-- service_role bypasses RLS but still needs SQL-level privileges.
+-- These are required for admin scripts and server-side seeding.
+grant all on all tables    in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant all on all routines  in schema public to service_role;
