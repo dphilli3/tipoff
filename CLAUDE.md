@@ -494,4 +494,4 @@ Full strategy: `business-plan.md` | `master-doc.md` | `tech-architecture.md`
 
 ---
 
-_Last updated: 2026-05-21
+_Last updated: 2026-05-22

@@ -19,8 +19,8 @@ interface GameDetail {
   current_quarter: number
   home_q1: number; home_q2: number; home_q3: number; home_q4: number; home_ot: number | null
   away_q1: number; away_q2: number; away_q3: number; away_q4: number; away_ot: number | null
-  home_team: { id: string; name: string } | null
-  away_team: { id: string; name: string } | null
+  home_team: { id: string; name: string; wins: number; losses: number } | null
+  away_team: { id: string; name: string; wins: number; losses: number } | null
   league: { id: string; name: string; slug: string; quarter_count: number } | null
 }
 
@@ -49,8 +49,8 @@ export default async function GameDetailPage({
         home_team_id, away_team_id, current_quarter,
         home_q1, home_q2, home_q3, home_q4, home_ot,
         away_q1, away_q2, away_q3, away_q4, away_ot,
-        home_team:teams!games_home_team_id_fkey(id, name),
-        away_team:teams!games_away_team_id_fkey(id, name),
+        home_team:teams!games_home_team_id_fkey(id, name, wins, losses),
+        away_team:teams!games_away_team_id_fkey(id, name, wins, losses),
         league:leagues!games_league_id_fkey(id, name, slug, quarter_count)
       `)
       .eq('id', gameId)
@@ -85,7 +85,17 @@ export default async function GameDetailPage({
   const hasScore    = isFinal || isLive
   const hasBoxScore = boxScore.length > 0
 
+  const homeWon = isFinal && game.home_score > game.away_score
+  const awayWon = isFinal && game.away_score > game.home_score
+
   const quarters = Array.from({ length: game.league.quarter_count }, (_, i) => i + 1)
+
+  // Derive game leaders from box score data (no extra query)
+  const gameLeaders = hasBoxScore && isFinal ? {
+    pts: [...boxScore].sort((a, b) => Number(b.points) - Number(a.points))[0],
+    reb: [...boxScore].sort((a, b) => Number(b.rebounds_total) - Number(a.rebounds_total))[0],
+    ast: [...boxScore].sort((a, b) => Number(b.assists) - Number(a.assists))[0],
+  } : null
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 space-y-10">
@@ -100,38 +110,82 @@ export default async function GameDetailPage({
       </Link>
 
       {/* ── Score Hero ── */}
-      <div className="text-center space-y-4">
+      <div className="text-center space-y-6">
         <GameStatusBadge status={game.status} />
 
-        <div className="flex items-center justify-center gap-6 md:gap-12">
-          {/* Home */}
-          <div className="flex-1 text-right space-y-1">
-            <p className="font-display text-2xl md:text-4xl text-text leading-none">
-              {game.home_team?.name ?? 'TBD'}
-            </p>
-            <p className="text-xs text-text-muted uppercase tracking-wide">Home</p>
+        <div className="flex items-center justify-center gap-4 md:gap-10">
+
+          {/* Home team */}
+          <div className="flex-1 text-right space-y-2">
+            <Link
+              href={`/${orgSlug}/${leagueSlug}/teams/${game.home_team?.id}`}
+              className="group inline-block"
+            >
+              <p className={`font-display text-2xl md:text-4xl leading-none transition-colors group-hover:text-accent ${
+                homeWon ? 'text-text' : isFinal ? 'text-text-secondary' : 'text-text'
+              }`}>
+                {game.home_team?.name ?? 'TBD'}
+              </p>
+            </Link>
+            {game.home_team && (
+              <p className="text-xs text-text-muted font-mono">
+                {game.home_team.wins}–{game.home_team.losses}
+              </p>
+            )}
+            <p className="text-xs text-text-muted uppercase tracking-widest">Home</p>
           </div>
 
-          {/* Score / vs */}
+          {/* Score */}
           <div className="flex-shrink-0">
             {hasScore ? (
-              <p className="font-display text-5xl md:text-7xl text-accent leading-none tabular-nums">
-                {game.home_score}
-                <span className="text-text-muted mx-2 text-3xl md:text-5xl">–</span>
-                {game.away_score}
-              </p>
+              <div className="flex items-center gap-3 md:gap-5">
+                <div className="text-center">
+                  <span className={`font-display text-5xl md:text-7xl leading-none tabular-nums ${
+                    homeWon ? 'text-accent' : isFinal ? 'text-text-secondary' : 'text-accent'
+                  }`}>
+                    {game.home_score}
+                  </span>
+                  {homeWon && (
+                    <p className="text-xs text-success font-semibold mt-1">WIN</p>
+                  )}
+                </div>
+                <span className="text-text-muted font-display text-2xl md:text-4xl">–</span>
+                <div className="text-center">
+                  <span className={`font-display text-5xl md:text-7xl leading-none tabular-nums ${
+                    awayWon ? 'text-accent' : isFinal ? 'text-text-secondary' : 'text-accent'
+                  }`}>
+                    {game.away_score}
+                  </span>
+                  {awayWon && (
+                    <p className="text-xs text-success font-semibold mt-1">WIN</p>
+                  )}
+                </div>
+              </div>
             ) : (
               <p className="font-display text-3xl text-text-muted">VS</p>
             )}
           </div>
 
-          {/* Away */}
-          <div className="flex-1 text-left space-y-1">
-            <p className="font-display text-2xl md:text-4xl text-text leading-none">
-              {game.away_team?.name ?? 'TBD'}
-            </p>
-            <p className="text-xs text-text-muted uppercase tracking-wide">Away</p>
+          {/* Away team */}
+          <div className="flex-1 text-left space-y-2">
+            <Link
+              href={`/${orgSlug}/${leagueSlug}/teams/${game.away_team?.id}`}
+              className="group inline-block"
+            >
+              <p className={`font-display text-2xl md:text-4xl leading-none transition-colors group-hover:text-accent ${
+                awayWon ? 'text-text' : isFinal ? 'text-text-secondary' : 'text-text'
+              }`}>
+                {game.away_team?.name ?? 'TBD'}
+              </p>
+            </Link>
+            {game.away_team && (
+              <p className="text-xs text-text-muted font-mono">
+                {game.away_team.wins}–{game.away_team.losses}
+              </p>
+            )}
+            <p className="text-xs text-text-muted uppercase tracking-widest">Away</p>
           </div>
+
         </div>
 
         <p className="text-sm text-text-muted">{formatGameDateTime(game.scheduled_at)}</p>
@@ -158,20 +212,33 @@ export default async function GameDetailPage({
             <tbody>
               {[
                 {
-                  name: game.home_team?.name ?? 'Home',
+                  team: game.home_team,
                   qs: [game.home_q1, game.home_q2, game.home_q3, game.home_q4],
                   ot: game.home_ot,
                   total: game.home_score,
+                  won: homeWon,
                 },
                 {
-                  name: game.away_team?.name ?? 'Away',
+                  team: game.away_team,
                   qs: [game.away_q1, game.away_q2, game.away_q3, game.away_q4],
                   ot: game.away_ot,
                   total: game.away_score,
+                  won: awayWon,
                 },
               ].map((row) => (
-                <tr key={row.name} className="border-b border-border last:border-0">
-                  <td className="px-4 py-3 font-semibold text-text text-sm">{row.name}</td>
+                <tr key={row.team?.id ?? row.total} className="border-b border-border last:border-0">
+                  <td className="px-4 py-3">
+                    {row.team?.id ? (
+                      <Link
+                        href={`/${orgSlug}/${leagueSlug}/teams/${row.team.id}`}
+                        className="font-semibold text-text hover:text-accent transition-colors text-sm"
+                      >
+                        {row.team.name}
+                      </Link>
+                    ) : (
+                      <span className="font-semibold text-text text-sm">—</span>
+                    )}
+                  </td>
                   {quarters.map((_, i) => (
                     <td key={i} className="px-3 py-3 text-center font-mono text-sm text-text-secondary">
                       {row.qs[i] ?? 0}
@@ -182,7 +249,9 @@ export default async function GameDetailPage({
                       {row.ot ?? 0}
                     </td>
                   )}
-                  <td className="px-4 py-3 text-center font-display text-2xl text-accent leading-none">
+                  <td className={`px-4 py-3 text-center font-display text-2xl leading-none ${
+                    row.won ? 'text-accent' : 'text-text-secondary'
+                  }`}>
                     {row.total}
                   </td>
                 </tr>
@@ -190,6 +259,37 @@ export default async function GameDetailPage({
             </tbody>
           </table>
         </div>
+      )}
+
+      {/* ── Game Leaders ── */}
+      {gameLeaders && (
+        <section className="space-y-3">
+          <p className="section-eyebrow">Game Leaders</p>
+          <div className="grid grid-cols-3 gap-3">
+            {[
+              { label: 'Points',   stat: Number(gameLeaders.pts.points),          player: gameLeaders.pts },
+              { label: 'Rebounds', stat: Number(gameLeaders.reb.rebounds_total),   player: gameLeaders.reb },
+              { label: 'Assists',  stat: Number(gameLeaders.ast.assists),          player: gameLeaders.ast },
+            ].map(({ label, stat, player }) => (
+              <Link key={label} href={`/players/${player.player_id}`}>
+                <div className="bg-surface border border-border hover:border-border-2 hover:bg-surface-2 rounded-xl p-4 text-center transition-colors group">
+                  <div className="font-display text-4xl md:text-5xl text-accent leading-none">
+                    {stat}
+                  </div>
+                  <div className="text-xs text-text-muted uppercase tracking-widest mt-1 font-display">
+                    {label}
+                  </div>
+                  <div className="text-xs text-text-secondary font-medium mt-2 truncate group-hover:text-accent transition-colors">
+                    {player.player_name}
+                  </div>
+                  {player.jersey_number != null && (
+                    <div className="text-xs text-text-muted font-mono">#{player.jersey_number}</div>
+                  )}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
       )}
 
       {/* ── Game Recap ── */}
@@ -262,7 +362,12 @@ export default async function GameDetailPage({
                                       #{row.jersey_number}
                                     </span>
                                   )}
-                                  <span className="font-semibold text-text text-sm">{row.player_name}</span>
+                                  <Link
+                                    href={`/players/${row.player_id}`}
+                                    className="font-semibold text-text text-sm hover:text-accent transition-colors"
+                                  >
+                                    {row.player_name}
+                                  </Link>
                                 </div>
                               </td>
                               <td className="px-3 py-3 text-center font-display text-xl text-accent leading-none">{Number(row.points)}</td>
