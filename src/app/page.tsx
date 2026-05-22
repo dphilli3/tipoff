@@ -340,10 +340,8 @@ function HeroSection() {
         </div>
 
         {/* Headline */}
-        <h1 className="font-display text-6xl md:text-8xl lg:text-9xl text-text leading-none mb-6 tracking-wide">
-          THE OS FOR
-          <br />
-          <span className="text-gradient">GRASSROOTS</span>
+        <h1 className="font-display text-6xl md:text-8xl text-text leading-none mb-6 tracking-wide">
+          THE OS FOR <span className="text-gradient">GRASSROOTS</span>
           <br />
           BASKETBALL
         </h1>
