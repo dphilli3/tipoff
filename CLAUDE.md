@@ -126,7 +126,12 @@ supabase db push   # runs supabase/migrations/001_initial_schema.sql
 src/
 ├── app/
 │   ├── (public)/              # SSR, no auth — public league/tournament pages
-│   │   └── [orgSlug]/[leagueSlug]/…
+│   │   ├── layout.tsx         # Public nav (Tipoff mark + Log in) + footer
+│   │   ├── [orgSlug]/[leagueSlug]/
+│   │   │   ├── page.tsx       # League page: schedule, standings, teams grid
+│   │   │   ├── games/[gameId]/page.tsx   # Game detail: score hero, quarter scores, recap, box score
+│   │   │   └── teams/[teamId]/page.tsx   # Team page: record, roster table, upcoming + recent games
+│   │   └── players/[playerId]/page.tsx   # Player profile: career stats, shooting splits, recent games
 │   ├── dashboard/             # Authenticated director dashboard
 │   ├── scorekeeper/           # Live entry UI — tokenized URL, no login required
 │   │   └── [token]/
@@ -161,6 +166,11 @@ src/
 supabase/
 └── migrations/
     └── 001_initial_schema.sql # Full schema — run once per environment
+
+scripts/
+└── seed-demo.sql              # Demo data: South Side Hoops org, spring league, 8 teams, 40 players,
+                               # 10 games (5 final w/ box score + recap, 5 upcoming), career stats
+                               # Run in Supabase dashboard SQL editor
 
 middleware.ts                  # Supabase session refresh on every request
 ```
@@ -384,6 +394,13 @@ Cost: ~$0.05–0.10/scorebook.
   split section with player career profile mock and parent live score mock; AI recap section reframed around
   the player as protagonist (not director); player/parent FAQ entries added; testimonials removed;
   em dashes cleaned up to conservative use only
+- **Public league pages** (fan-facing, fully functional, demo-ready):
+  - `/(public)/layout.tsx` — sticky nav + "Powered by Tipoff" footer
+  - `/(public)/[orgSlug]/[leagueSlug]/page.tsx` — schedule, standings (W/L/PCT/GB/PF/PA), teams grid
+  - `/(public)/[orgSlug]/[leagueSlug]/games/[gameId]/page.tsx` — score hero, quarter scores, AI recap article, box score per team
+  - `/(public)/[orgSlug]/[leagueSlug]/teams/[teamId]/page.tsx` — record, roster, game results (home/away perspective)
+  - `/(public)/players/[playerId]/page.tsx` — career stats tile (PPG/RPG/APG/SPG), shooting splits, recent games
+- **Demo seed data** (`scripts/seed-demo.sql`) — South Side Hoops org, Men's Spring League 2026, 8 teams, 40 players, realistic game events, AI recap article; run in Supabase SQL editor to populate demo
 
 **Post-signup flow (current):**
 1. Signup → email confirm → `/api/auth/callback` → `/dashboard`
@@ -395,7 +412,7 @@ Cost: ~$0.05–0.10/scorebook.
 | Weeks | Deliverable |
 |-------|------------|
 | 1–2 | Auth ✅, beta onboarding holding page ✅, org setup wizard 🔲, league wizard 🔲 |
-| 3–4 | Teams, rosters, public pages |
+| 3–4 | Teams, rosters, public pages ✅ |
 | 5–6 | Stripe Connect onboarding, registration flow |
 | 7–8 | Live scoring (lite) + scorekeeper handoff |
 | 9–10 | Full play-by-play + AI recaps |
@@ -410,6 +427,11 @@ Cost: ~$0.05–0.10/scorebook.
 | File | What it does |
 |------|-------------|
 | `src/app/page.tsx` | Public landing page — two front doors hero, pricing, waitlist form |
+| `src/app/(public)/layout.tsx` | Public nav + footer wrapper for all fan-facing pages |
+| `src/app/(public)/[orgSlug]/[leagueSlug]/page.tsx` | League page — schedule, standings, teams |
+| `src/app/(public)/[orgSlug]/[leagueSlug]/games/[gameId]/page.tsx` | Game detail — score, quarter scores, AI recap, box score |
+| `src/app/(public)/[orgSlug]/[leagueSlug]/teams/[teamId]/page.tsx` | Team page — record, roster, game history |
+| `src/app/(public)/players/[playerId]/page.tsx` | Player profile — career stats, shooting splits, recent games |
 | `src/app/dashboard/page.tsx` | Director dashboard — leagues, upcoming games, revenue |
 | `src/app/api/waitlist/route.ts` | POST endpoint — captures email into `waitlist` table |
 | `src/lib/stripe/index.ts` | Fee calc + Checkout + Connect + Pro subscription |
@@ -418,6 +440,7 @@ Cost: ~$0.05–0.10/scorebook.
 | `src/lib/brackets/index.ts` | Tournament bracket logic |
 | `src/types/database.ts` | All TS types + `Database` generic for Supabase client |
 | `supabase/migrations/001_initial_schema.sql` | Full Postgres schema, triggers, RLS policies |
+| `scripts/seed-demo.sql` | Demo data — run in Supabase SQL editor to populate South Side Hoops demo |
 
 ---
 
