@@ -408,17 +408,29 @@ Cost: ~$0.05–0.10/scorebook.
 3. `/dashboard/onboarding` = beta holding page — directs to email for personal onboarding
    → `/dashboard/onboarding/page.tsx` — replace this with real wizard when volume justifies it
 
-**12-week build order** (per `tech-architecture.md`):
-| Weeks | Deliverable |
-|-------|------------|
-| 1–2 | Auth ✅, beta onboarding holding page ✅, org setup wizard 🔲, league wizard 🔲 |
-| 3–4 | Teams, rosters, public pages ✅ |
-| 5–6 | Stripe Connect onboarding, registration flow |
-| 7–8 | Live scoring (lite) + scorekeeper handoff |
-| 9–10 | Full play-by-play + AI recaps |
-| 11–12 | Photo OCR + first 5 Chicago customers |
+**Hard deadline: last weekend of July 2026** — friend's ~30-team tournament. First live event. Rosters available in advance via CSV. Shifts build priority.
 
-**Post-MVP:** Referee management, SMS/email reminders, share graphics, custom branding.
+**Revised build order (deadline-driven):**
+| Phase | Deliverable | Target |
+|-------|------------|--------|
+| ✅ Done | Auth, public pages, demo seed, landing page | — |
+| 🔲 Next | Tournament creation wizard + league/tournament setup UI | June 5 |
+| 🔲 Next | CSV bulk import — teams + players (30 teams in one shot) | June 5 |
+| 🔲 | Scorekeeper handoff — tokenized URL, QR code, 6-digit PIN | June 26 |
+| 🔲 | Live scoring UI — mobile event entry, real-time score updates | June 26 |
+| 🔲 | Bracket view (public) + AI recap auto-trigger on game final | July 10 |
+| 🔲 | QA + stress test with real data, director prep | July 24 |
+| 🎯 | **July tournament — ~30 teams, live** | July 26–27 |
+| Later | Stripe Connect, registration payments | Post-tournament |
+| Later | Photo OCR (scorebook + bracket) | Post-tournament |
+
+**Deferred concepts (captured in memory):**
+- Guest opponent — `home_team_name` / `away_team_name` nullable fields for games where opponent isn't on Tipoff. Needed for AAU + poorly-run tournaments.
+- AAU club-as-customer — independent team profiles that persist across orgs. Build after tournament organizer flow is proven.
+
+**Pending branch:** `feat/landing-player-cta-demo-link` — pushed, not yet merged to main. Contains: demo link on landing page, player CTA scroll fix, full demo polish (box scores, recaps, live game), public nav SVG fix.
+
+**Post-MVP:** Stripe Connect, registration flow, referee management, SMS/email reminders, share graphics, custom branding, photo OCR.
 
 ---
 
