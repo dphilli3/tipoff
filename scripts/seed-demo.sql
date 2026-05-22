@@ -250,11 +250,11 @@ begin
       away_q1, away_q2, away_q3, away_q4,
       scorekeeper_link_token
     ) values (
-      -- Game started ~40 min ago, currently tied 53–53 midway through Q3
+      -- Game started ~40 min ago, Q3 in progress — scores computed from events below
       v_league_id, t_wick, t_pils, now() - interval '40 minutes',
-      'in_progress', 53, 53, 3, 486,
-      22, 19, 12, 0,
-      18, 21, 14, 0,
+      'in_progress', 0, 0, 3, 486,
+      0, 0, 0, 0,
+      0, 0, 0, 0,
       gen_random_uuid()::text
     );
   end if;
@@ -371,7 +371,263 @@ begin
   );
 end $$;
 
+-- ─── GAME EVENTS + RECAP (Game 2: South Loop 74 vs Pilsen 68) ───────────────
+do $$
+declare
+  v_game_id   uuid;
+  t_south     uuid; t_pils    uuid;
+  p_isaiah    uuid; p_michael uuid; p_darius uuid; p_andre  uuid; p_malik   uuid;
+  p_carlos    uuid; p_eduardo uuid; p_miguel uuid; p_jose   uuid; p_roberto uuid;
+begin
+  select id into t_south from teams where name = 'South Loop Shooters'  limit 1;
+  select id into t_pils  from teams where name = 'Pilsen Playmakers'    limit 1;
+
+  select g.id into v_game_id
+  from games g
+  where g.home_team_id = t_south and g.away_team_id = t_pils and g.status = 'final'
+  limit 1;
+
+  if v_game_id is null then return; end if;
+  if (select count(*) from game_events where game_id = v_game_id) > 0 then return; end if;
+
+  -- South Loop Shooters
+  select p.id into p_isaiah  from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_south and p.full_name = 'Isaiah Taylor'   limit 1;
+  select p.id into p_michael from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_south and p.full_name = 'Michael Brown'    limit 1;
+  select p.id into p_darius  from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_south and p.full_name = 'Darius Smith'     limit 1;
+  select p.id into p_andre   from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_south and p.full_name = 'Andre Williams'   limit 1;
+  select p.id into p_malik   from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_south and p.full_name = 'Malik Davis'      limit 1;
+
+  -- Pilsen Playmakers
+  select p.id into p_carlos  from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_pils and p.full_name = 'Carlos Rivera'    limit 1;
+  select p.id into p_eduardo from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_pils and p.full_name = 'Eduardo Martinez' limit 1;
+  select p.id into p_miguel  from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_pils and p.full_name = 'Miguel Santos'    limit 1;
+  select p.id into p_jose    from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_pils and p.full_name = 'Jose Torres'      limit 1;
+  select p.id into p_roberto from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_pils and p.full_name = 'Roberto Reyes'    limit 1;
+
+  -- ── South Loop Shooters box score (74 pts) ──────────────────────────────
+  -- Isaiah Taylor:   6×2 + 3×3 + 1ft = 22pts | 2 off, 4 def | 6 ast | 3 stl
+  call _seed_player_events(v_game_id, t_south, p_isaiah,  6, 3, 1,  2, 4, 6, 3);
+  -- Michael Brown:   4×2 + 2×3 + 2ft = 16pts | 1 off, 2 def | 2 ast | 1 stl
+  call _seed_player_events(v_game_id, t_south, p_michael, 4, 2, 2,  1, 2, 2, 1);
+  -- Darius Smith:    4×2 + 1×3 + 1ft = 12pts | 2 off, 3 def | 1 ast | 1 stl
+  call _seed_player_events(v_game_id, t_south, p_darius,  4, 1, 1,  2, 3, 1, 1);
+  -- Andre Williams:  3×2 + 1×3 + 1ft = 10pts | 3 off, 4 def | 2 ast | 0 stl
+  call _seed_player_events(v_game_id, t_south, p_andre,   3, 1, 1,  3, 4, 2, 0);
+  -- Malik Davis:     4×2 + 0×3 + 6ft = 14pts | 2 off, 2 def | 1 ast | 0 stl
+  call _seed_player_events(v_game_id, t_south, p_malik,   4, 0, 6,  2, 2, 1, 0);
+
+  -- ── Pilsen Playmakers box score (68 pts) ────────────────────────────────
+  -- Carlos Rivera:   5×2 + 3×3 + 0ft = 19pts | 1 off, 2 def | 4 ast | 2 stl
+  call _seed_player_events(v_game_id, t_pils, p_carlos,  5, 3, 0,  1, 2, 4, 2);
+  -- Eduardo Martinez:4×2 + 2×3 + 0ft = 14pts | 2 off, 3 def | 2 ast | 1 stl
+  call _seed_player_events(v_game_id, t_pils, p_eduardo, 4, 2, 0,  2, 3, 2, 1);
+  -- Miguel Santos:   3×2 + 2×3 + 0ft = 12pts | 1 off, 3 def | 2 ast | 0 stl
+  call _seed_player_events(v_game_id, t_pils, p_miguel,  3, 2, 0,  1, 3, 2, 0);
+  -- Jose Torres:     3×2 + 0×3 + 4ft = 10pts | 2 off, 3 def | 1 ast | 0 stl
+  call _seed_player_events(v_game_id, t_pils, p_jose,    3, 0, 4,  2, 3, 1, 0);
+  -- Roberto Reyes:   4×2 + 0×3 + 5ft = 13pts | 1 off, 2 def | 0 ast | 0 stl
+  call _seed_player_events(v_game_id, t_pils, p_roberto, 4, 0, 5,  1, 2, 0, 0);
+end $$;
+
+do $$
+declare
+  v_game_id uuid;
+  t_south   uuid;
+  t_pils    uuid;
+  p_isaiah  uuid;
+begin
+  select id into t_south   from teams where name = 'South Loop Shooters' limit 1;
+  select id into t_pils    from teams where name = 'Pilsen Playmakers'   limit 1;
+  select g.id into v_game_id from games g
+  where g.home_team_id = t_south and g.away_team_id = t_pils and g.status = 'final' limit 1;
+  if v_game_id is null then return; end if;
+  if (select count(*) from game_recaps where game_id = v_game_id) > 0 then return; end if;
+
+  select p.id into p_isaiah from players p
+  join team_members tm on tm.player_id = p.id
+  where tm.team_id = t_south and p.full_name = 'Isaiah Taylor' limit 1;
+
+  insert into game_recaps (game_id, headline, subhead, body, star_player_id, model_used, tokens_used, published)
+  values (
+    v_game_id,
+    'TAYLOR TAKES OVER: SOUTH LOOP GRINDS OUT 74–68 WIN OVER PILSEN IN FRIDAY SHOWDOWN',
+    'Six assists and three steals — Isaiah Taylor did it all, not just the scoring.',
+    'Isaiah Taylor needed 18 minutes to remind the South Side why he belongs in the league MVP conversation. The South Loop Shooters'' point guard finished with 22 points, 6 assists, and 3 steals, dictating tempo from the opening possession and keeping Pilsen''s Carlos Rivera from ever getting comfortable. Rivera matched Taylor bucket for bucket through two quarters — the two guards combined for 41 of their teams'' 142 total points — but Taylor''s passing (six dimes, zero turnovers) created looks that Rivera couldn''t manufacture on his own. Malik Davis was the unsung hero, going 6-of-6 from the free-throw line in crunch time to put the game away at 14 points on no missed shot from the stripe. Pilsen cut it to three in the fourth, but Taylor answered each run with a basket or a deflection, finishing with his third steal with under two minutes to play. South Loop improves to 5–3 and moves into sole possession of third place in the Men''s Open. Pilsen drops to 3–5 and has now lost three of its last four.',
+    p_isaiah,
+    'claude-sonnet-4-6',
+    1976,
+    true
+  );
+end $$;
+
+-- ─── GAME EVENTS + RECAP (Game 3: Wicker 71 vs Hyde Park 65) ─────────────────
+do $$
+declare
+  v_game_id  uuid;
+  t_wick     uuid; t_hyde    uuid;
+  p_jordan   uuid; p_rasheed uuid; p_tony   uuid; p_victor uuid; p_omar   uuid;
+  p_elijah   uuid; p_quincy  uuid; p_mlee   uuid; p_tyrone uuid; p_lenny  uuid;
+begin
+  select id into t_wick from teams where name = 'Wicker Park Warriors' limit 1;
+  select id into t_hyde from teams where name = 'Hyde Park Hoopers'    limit 1;
+
+  select g.id into v_game_id
+  from games g
+  where g.home_team_id = t_wick and g.away_team_id = t_hyde and g.status = 'final'
+  limit 1;
+
+  if v_game_id is null then return; end if;
+  if (select count(*) from game_events where game_id = v_game_id) > 0 then return; end if;
+
+  -- Wicker Park Warriors
+  select p.id into p_jordan  from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_wick and p.full_name = 'Jordan Clark'   limit 1;
+  select p.id into p_rasheed from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_wick and p.full_name = 'Rasheed Moore'  limit 1;
+  select p.id into p_tony    from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_wick and p.full_name = 'Tony Hughes'    limit 1;
+  select p.id into p_victor  from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_wick and p.full_name = 'Victor Johnson' limit 1;
+  select p.id into p_omar    from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_wick and p.full_name = 'Omar Davis'     limit 1;
+
+  -- Hyde Park Hoopers
+  select p.id into p_elijah from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_hyde and p.full_name = 'Elijah Washington' limit 1;
+  select p.id into p_quincy from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_hyde and p.full_name = 'Quincy Adams'      limit 1;
+  select p.id into p_mlee   from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_hyde and p.full_name = 'Marcus Lee'        limit 1;
+  select p.id into p_tyrone from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_hyde and p.full_name = 'Tyrone Jackson'    limit 1;
+  select p.id into p_lenny  from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_hyde and p.full_name = 'Leonard Harris'    limit 1;
+
+  -- ── Wicker Park Warriors box score (71 pts) ─────────────────────────────
+  -- Jordan Clark:   5×2 + 3×3 + 2ft = 21pts | 1 off, 4 def | 6 ast | 2 stl
+  call _seed_player_events(v_game_id, t_wick, p_jordan,  5, 3, 2,  1, 4, 6, 2);
+  -- Rasheed Moore:  4×2 + 2×3 + 0ft = 14pts | 1 off, 3 def | 3 ast | 1 stl
+  call _seed_player_events(v_game_id, t_wick, p_rasheed, 4, 2, 0,  1, 3, 3, 1);
+  -- Tony Hughes:    4×2 + 1×3 + 2ft = 13pts | 2 off, 3 def | 1 ast | 0 stl
+  call _seed_player_events(v_game_id, t_wick, p_tony,    4, 1, 2,  2, 3, 1, 0);
+  -- Victor Johnson: 3×2 + 1×3 + 3ft = 12pts | 2 off, 2 def | 1 ast | 1 stl
+  call _seed_player_events(v_game_id, t_wick, p_victor,  3, 1, 3,  2, 2, 1, 1);
+  -- Omar Davis:     3×2 + 0×3 + 5ft = 11pts | 1 off, 2 def | 1 ast | 0 stl
+  call _seed_player_events(v_game_id, t_wick, p_omar,    3, 0, 5,  1, 2, 1, 0);
+
+  -- ── Hyde Park Hoopers box score (65 pts) ────────────────────────────────
+  -- Elijah Washington: 5×2 + 2×3 + 1ft = 17pts | 1 off, 3 def | 4 ast | 2 stl
+  call _seed_player_events(v_game_id, t_hyde, p_elijah, 5, 2, 1,  1, 3, 4, 2);
+  -- Quincy Adams:      4×2 + 2×3 + 2ft = 16pts | 1 off, 2 def | 2 ast | 1 stl
+  call _seed_player_events(v_game_id, t_hyde, p_quincy, 4, 2, 2,  1, 2, 2, 1);
+  -- Marcus Lee:        4×2 + 1×3 + 1ft = 12pts | 2 off, 3 def | 1 ast | 0 stl
+  call _seed_player_events(v_game_id, t_hyde, p_mlee,   4, 1, 1,  2, 3, 1, 0);
+  -- Tyrone Jackson:    3×2 + 1×3 + 3ft = 12pts | 2 off, 2 def | 1 ast | 0 stl
+  call _seed_player_events(v_game_id, t_hyde, p_tyrone, 3, 1, 3,  2, 2, 1, 0);
+  -- Leonard Harris:    2×2 + 1×3 + 1ft =  8pts | 1 off, 2 def | 1 ast | 0 stl
+  call _seed_player_events(v_game_id, t_hyde, p_lenny,  2, 1, 1,  1, 2, 1, 0);
+end $$;
+
+do $$
+declare
+  v_game_id uuid;
+  t_wick    uuid;
+  t_hyde    uuid;
+  p_jordan  uuid;
+begin
+  select id into t_wick from teams where name = 'Wicker Park Warriors' limit 1;
+  select id into t_hyde from teams where name = 'Hyde Park Hoopers'    limit 1;
+  select g.id into v_game_id from games g
+  where g.home_team_id = t_wick and g.away_team_id = t_hyde and g.status = 'final' limit 1;
+  if v_game_id is null then return; end if;
+  if (select count(*) from game_recaps where game_id = v_game_id) > 0 then return; end if;
+
+  select p.id into p_jordan from players p
+  join team_members tm on tm.player_id = p.id
+  where tm.team_id = t_wick and p.full_name = 'Jordan Clark' limit 1;
+
+  insert into game_recaps (game_id, headline, subhead, body, star_player_id, model_used, tokens_used, published)
+  values (
+    v_game_id,
+    'CLARK PUTS ON A CLINIC: WICKER PARK HOLDS OFF HYDE PARK 71–65 BEHIND 21-POINT TRIPLE',
+    'Twenty-one points, six assists, no turnovers — Jordan Clark is playing his best basketball of the spring.',
+    'Jordan Clark walked into Warren Park Gym looking for a statement. He found one. The Wicker Park Warriors'' lead guard delivered 21 points, 6 assists, and 2 steals — and committed zero turnovers — as Wicker Park turned a sluggish first half into a convincing 71–65 victory over the Hyde Park Hoopers. Clark hit back-to-back threes to push a two-point Wicker lead to eight heading into the fourth, taking the game''s biggest possession and converting it at both ends. Hyde Park''s Elijah Washington (17 points, 4 assists) kept the Hoopers in it with his own clutch moments, and Quincy Adams added 16 off ball movement, but Wicker''s defense — led by Clark''s instincts on the passing lanes — disrupted the rhythm Hyde Park needed to mount a late run. Victor Johnson chipped in 12 points and Omar Davis earned his points the hard way, going 5-of-5 from the line. Wicker Park snaps a two-game skid and moves to 4–4. Hyde Park falls to 2–6 and will need to win out to avoid the cellar.',
+    p_jordan,
+    'claude-sonnet-4-6',
+    2041,
+    true
+  );
+end $$;
+
+-- ─── LIVE GAME EVENTS (Wicker 53 vs Pilsen 53, Q1–Q3 only) ──────────────────
+-- Helper distributes events across Q1-Q3 only (not Q4 — game still in progress).
+-- q:=1+(i%3) cycles 2,3,1,2,3,1… → Q1/Q2/Q3 each get ~1/3 of events.
+create or replace procedure _seed_live_events(
+  g uuid, tm uuid, pl uuid,
+  m2 int, m3 int, mft int,
+  roff int, rdef int, ast int, stl int
+) language plpgsql as $$
+declare q int; i int;
+begin
+  for i in 1..m2   loop q:=1+(i%3); insert into game_events(game_id,team_id,player_id,event_type,quarter,metadata) values(g,tm,pl,'made_2',q,'{}');      end loop;
+  for i in 1..m3   loop q:=1+(i%3); insert into game_events(game_id,team_id,player_id,event_type,quarter,metadata) values(g,tm,pl,'made_3',q,'{}');      end loop;
+  for i in 1..mft  loop q:=1+(i%3); insert into game_events(game_id,team_id,player_id,event_type,quarter,metadata) values(g,tm,pl,'made_ft',q,'{}');     end loop;
+  for i in 1..roff loop q:=1+(i%3); insert into game_events(game_id,team_id,player_id,event_type,quarter,metadata) values(g,tm,pl,'rebound_off',q,'{}'); end loop;
+  for i in 1..rdef loop q:=1+(i%3); insert into game_events(game_id,team_id,player_id,event_type,quarter,metadata) values(g,tm,pl,'rebound_def',q,'{}'); end loop;
+  for i in 1..ast  loop q:=1+(i%3); insert into game_events(game_id,team_id,player_id,event_type,quarter,metadata) values(g,tm,pl,'assist',q,'{}');      end loop;
+  for i in 1..stl  loop q:=1+(i%3); insert into game_events(game_id,team_id,player_id,event_type,quarter,metadata) values(g,tm,pl,'steal',q,'{}');       end loop;
+end;
+$$;
+
+do $$
+declare
+  v_game_id  uuid;
+  t_wick     uuid; t_pils    uuid;
+  p_jordan   uuid; p_rasheed uuid; p_tony   uuid; p_victor uuid; p_omar    uuid;
+  p_carlos   uuid; p_eduardo uuid; p_miguel uuid; p_jose   uuid; p_roberto uuid;
+begin
+  select id into t_wick from teams where name = 'Wicker Park Warriors' limit 1;
+  select id into t_pils from teams where name = 'Pilsen Playmakers'    limit 1;
+
+  select g.id into v_game_id
+  from games g
+  where g.home_team_id = t_wick and g.away_team_id = t_pils and g.status = 'in_progress'
+  limit 1;
+
+  if v_game_id is null then return; end if;
+  if (select count(*) from game_events where game_id = v_game_id) > 0 then return; end if;
+
+  -- Wicker Park Warriors players
+  select p.id into p_jordan  from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_wick and p.full_name = 'Jordan Clark'   limit 1;
+  select p.id into p_rasheed from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_wick and p.full_name = 'Rasheed Moore'  limit 1;
+  select p.id into p_tony    from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_wick and p.full_name = 'Tony Hughes'    limit 1;
+  select p.id into p_victor  from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_wick and p.full_name = 'Victor Johnson' limit 1;
+  select p.id into p_omar    from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_wick and p.full_name = 'Omar Davis'     limit 1;
+
+  -- Pilsen Playmakers players
+  select p.id into p_carlos  from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_pils and p.full_name = 'Carlos Rivera'    limit 1;
+  select p.id into p_eduardo from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_pils and p.full_name = 'Eduardo Martinez' limit 1;
+  select p.id into p_miguel  from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_pils and p.full_name = 'Miguel Santos'    limit 1;
+  select p.id into p_jose    from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_pils and p.full_name = 'Jose Torres'      limit 1;
+  select p.id into p_roberto from players p join team_members tm on tm.player_id = p.id where tm.team_id = t_pils and p.full_name = 'Roberto Reyes'    limit 1;
+
+  -- ── Wicker Park Warriors (53 pts — 5×2+2×3=16, 4×2+1×3+3ft=14, 4×2+1×3+2ft=13, 3×2+2ft=8, 1×2=2)
+  -- Jordan Clark:   5×2 + 2×3 + 0ft = 16 | 2 off, 4 def | 5 ast | 2 stl
+  call _seed_live_events(v_game_id, t_wick, p_jordan,  5, 2, 0,  2, 4, 5, 2);
+  -- Rasheed Moore:  4×2 + 1×3 + 3ft = 14 | 1 off, 3 def | 2 ast | 1 stl
+  call _seed_live_events(v_game_id, t_wick, p_rasheed, 4, 1, 3,  1, 3, 2, 1);
+  -- Tony Hughes:    4×2 + 1×3 + 2ft = 13 | 2 off, 4 def | 1 ast | 0 stl
+  call _seed_live_events(v_game_id, t_wick, p_tony,    4, 1, 2,  2, 4, 1, 0);
+  -- Victor Johnson: 3×2 + 0×3 + 2ft =  8 | 2 off, 3 def | 1 ast | 0 stl
+  call _seed_live_events(v_game_id, t_wick, p_victor,  3, 0, 2,  2, 3, 1, 0);
+  -- Omar Davis:     1×2 + 0×3 + 0ft =  2 | 1 off, 2 def | 1 ast | 0 stl
+  call _seed_live_events(v_game_id, t_wick, p_omar,    1, 0, 0,  1, 2, 1, 0);
+
+  -- ── Pilsen Playmakers (53 pts — 5×2+2×3+1ft=17, 3×2+2×3+1ft=13, 4×2+1×3+1ft=12, 3×2+2ft=8, 1×2+1ft=3)
+  -- Carlos Rivera:   5×2 + 2×3 + 1ft = 17 | 1 off, 3 def | 4 ast | 2 stl
+  call _seed_live_events(v_game_id, t_pils, p_carlos,  5, 2, 1,  1, 3, 4, 2);
+  -- Eduardo Martinez:3×2 + 2×3 + 1ft = 13 | 1 off, 2 def | 2 ast | 1 stl
+  call _seed_live_events(v_game_id, t_pils, p_eduardo, 3, 2, 1,  1, 2, 2, 1);
+  -- Miguel Santos:   4×2 + 1×3 + 1ft = 12 | 2 off, 3 def | 1 ast | 0 stl
+  call _seed_live_events(v_game_id, t_pils, p_miguel,  4, 1, 1,  2, 3, 1, 0);
+  -- Jose Torres:     3×2 + 0×3 + 2ft =  8 | 2 off, 2 def | 0 ast | 0 stl
+  call _seed_live_events(v_game_id, t_pils, p_jose,    3, 0, 2,  2, 2, 0, 0);
+  -- Roberto Reyes:   1×2 + 0×3 + 1ft =  3 | 1 off, 2 def | 1 ast | 0 stl
+  call _seed_live_events(v_game_id, t_pils, p_roberto, 1, 0, 1,  1, 2, 1, 0);
+end $$;
+
 -- Clean up the temporary helper procedure
+drop procedure if exists _seed_live_events(uuid,uuid,uuid,int,int,int,int,int,int,int);
 drop procedure if exists _seed_player_events(uuid,uuid,uuid,int,int,int,int,int,int,int);
 
 -- Rebuild career stats so player profiles show averages

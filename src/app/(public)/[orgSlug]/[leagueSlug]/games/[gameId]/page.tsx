@@ -90,8 +90,8 @@ export default async function GameDetailPage({
 
   const quarters = Array.from({ length: game.league.quarter_count }, (_, i) => i + 1)
 
-  // Derive game leaders from box score data (no extra query)
-  const gameLeaders = hasBoxScore && isFinal ? {
+  // Derive game leaders from box score data (no extra query) — shown for live games too
+  const gameLeaders = hasBoxScore && (isFinal || isLive) ? {
     pts: [...boxScore].sort((a, b) => Number(b.points) - Number(a.points))[0],
     reb: [...boxScore].sort((a, b) => Number(b.rebounds_total) - Number(a.rebounds_total))[0],
     ast: [...boxScore].sort((a, b) => Number(b.assists) - Number(a.assists))[0],
@@ -322,9 +322,17 @@ export default async function GameDetailPage({
       )}
 
       {/* ── Box Score ── */}
-      {isFinal && (
+      {(isFinal || isLive) && (
         <section className="space-y-6">
-          <h2 className="font-display text-2xl text-text">BOX SCORE</h2>
+          <div className="flex items-center gap-3">
+            <h2 className="font-display text-2xl text-text">BOX SCORE</h2>
+            {isLive && (
+              <span className="flex items-center gap-1.5 text-xs text-accent font-semibold uppercase tracking-widest">
+                <span className="live-dot" />
+                Live
+              </span>
+            )}
+          </div>
 
           {!hasBoxScore ? (
             <p className="text-text-muted text-sm">Box score data not available for this game.</p>

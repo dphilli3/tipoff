@@ -217,22 +217,25 @@ export default async function PlayerProfilePage({
             {displayName.toUpperCase()}
           </h1>
           <div className="flex items-center gap-2 flex-wrap">
-            {player.position && (
-              <Badge variant="accent">{player.position}</Badge>
-            )}
-            {membership?.jersey_number != null && (
-              <span className="text-sm text-text-muted font-mono">#{membership.jersey_number}</span>
+            {/* Position + jersey grouped so they never split across lines */}
+            {(player.position || membership?.jersey_number != null) && (
+              <span className="inline-flex items-center gap-1.5 flex-shrink-0">
+                {player.position && <Badge variant="accent">{player.position}</Badge>}
+                {membership?.jersey_number != null && (
+                  <span className="text-sm text-text-muted font-mono">#{membership.jersey_number}</span>
+                )}
+              </span>
             )}
             {team && league && orgSlug && (
               <>
-                <span className="text-border-2">·</span>
+                <span className="text-text-muted/40">·</span>
                 <Link
                   href={`/${orgSlug}/${league.slug}/teams/${team.id}`}
                   className="text-sm text-text-secondary hover:text-accent transition-colors font-medium"
                 >
                   {team.name}
                 </Link>
-                <span className="text-border-2">·</span>
+                <span className="text-text-muted/40">·</span>
                 <Link
                   href={`/${orgSlug}/${league.slug}`}
                   className="text-sm text-text-muted hover:text-text transition-colors"
