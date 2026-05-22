@@ -11,7 +11,6 @@ import {
   Smartphone,
   Zap,
   DollarSign,
-  Star,
   ChevronDown,
   Mail,
   Layers,
@@ -33,16 +32,16 @@ const PROBLEMS = [
       "Collecting registration fees via Venmo, chasing down late payments, losing track of who's paid.",
   },
   {
-    icon: '📊',
-    title: 'No Stats = No Memory',
+    icon: '📍',
+    title: '"Is the game still on?"',
     description:
-      "Players forget great seasons ever happened. There's no record, no story, no reason to come back.",
+      'Parents texting coaches at 6pm to find out if tonight\'s game is cancelled. Players showing up to an empty gym.',
   },
   {
-    icon: '😤',
-    title: 'Communication Gaps',
+    icon: '🏆',
+    title: 'No Record, No Memory',
     description:
-      'Game cancellations via group chat. No-shows because players forgot. Scorekeepers bailing last minute.',
+      "Players play great seasons that disappear when it's over. No stats, no story, no reason to come back.",
   },
 ]
 
@@ -58,14 +57,14 @@ const FEATURES = [
     icon: <Layers className="w-6 h-6 text-accent" />,
     title: 'Live Brackets',
     description:
-      'Auto-generate tournament brackets from seeds. Bracket advances automatically when games go final — live for all viewers.',
+      'Auto-generate tournament brackets from seeds. Bracket advances automatically when games go final, visible to all viewers in real time.',
     highlight: 'Real-time progression',
   },
   {
     icon: <BarChart3 className="w-6 h-6 text-accent" />,
     title: 'Live Stats Engine',
     description:
-      'Mobile-first scorekeeper UI — tap to log points, assists, steals. Undo mistakes instantly. Live scores update for everyone.',
+      'Mobile-first scorekeeper UI: tap to log points, assists, steals. Undo mistakes instantly. Live scores update for everyone.',
     highlight: 'Event-sourced, zero data loss',
   },
   {
@@ -86,7 +85,7 @@ const FEATURES = [
     icon: <Smartphone className="w-6 h-6 text-accent" />,
     title: 'Scorekeeper Handoff',
     description:
-      'Send a QR code, 6-digit PIN, or SMS link. Anyone can keep score — no app download, no account needed.',
+      'Send a QR code, 6-digit PIN, or SMS link. Anyone can keep score. No app download, no account needed.',
     highlight: 'Works offline too',
   },
   {
@@ -158,23 +157,35 @@ const PRICING_PLANS = [
 const FAQS = [
   {
     q: 'Does Tipoff work for AAU programs?',
-    a: "Yes. AAU programs can use Tipoff for league play, standalone tournaments, or both. Age-based divisions (U-12, U-14, U-16, U-18) are built in. Registration fees are collected directly into your Stripe account — we never hold funds. Directors running multiple age groups can run them as separate divisions under one league.",
+    a: "Yes. AAU programs can use Tipoff for league play, standalone tournaments, or both. Age-based divisions (U-12, U-14, U-16, U-18) are built in. Registration fees go directly into your Stripe account. We never hold funds. Directors running multiple age groups can manage them as separate divisions under one league.",
   },
   {
     q: 'Do players need to download an app?',
-    a: "No. Everything is web-based. Players can view schedules, stats, and standings from any browser. Scorekeepers get a link via QR code, PIN, or SMS — no download required. Directors have a full web dashboard.",
+    a: "No. Everything is web-based. Players can view schedules, stats, and standings from any browser. Scorekeepers get a link via QR code, PIN, or SMS. No download required. Directors have a full web dashboard.",
+  },
+  {
+    q: 'I\'m a player — can I claim my profile?',
+    a: "Yes. Once your director sets up your league on Tipoff, you'll get a link to claim your player profile. From there you can see your career stats across every season and league you've played in on Tipoff, all in one place. No app download required.",
+  },
+  {
+    q: 'Can parents follow along without making an account?',
+    a: "Absolutely. Every league and game on Tipoff has a public page. Share the link and anyone can follow live scores, view the schedule, and read game recaps without signing up for anything.",
+  },
+  {
+    q: 'Will my stats carry over if I join a different league on Tipoff?',
+    a: "Yes. Your player profile is tied to you, not the league. Every season you play on any Tipoff league rolls up into your career stats page. Think of it as your basketball résumé. It grows every season.",
   },
   {
     q: 'How does the scorekeeper handoff work?',
-    a: "Before each game, you tap 'Hand Off' and choose: share a QR code on your phone, read out a 6-digit PIN, or send an SMS link. Anyone clicks the link and starts scoring — no login, no app. The session can also be passed back at any time.",
+    a: "Before each game, you tap 'Hand Off' and choose: share a QR code on your phone, read out a 6-digit PIN, or send an SMS link. Anyone clicks the link and starts scoring. No login, no app. The session can also be passed back at any time.",
   },
   {
     q: 'How do payments work? Do you hold my money?',
-    a: "We use Stripe Connect Standard, which means your players pay directly into your Stripe account. We collect a small platform fee at registration time. You see your money in your Stripe dashboard immediately — we never hold it.",
+    a: "We use Stripe Connect Standard, which means your players pay directly into your Stripe account. We collect a small platform fee at registration time. You see your money in your Stripe dashboard immediately. We never hold it.",
   },
   {
     q: 'Can I import my existing schedule or roster?',
-    a: "Yes. The league setup wizard has an AI import step — paste a schedule from a spreadsheet or email and it auto-parses teams, dates, and times. Roster import from CSV is also supported.",
+    a: "Yes. The league setup wizard has an AI import step: paste a schedule from a spreadsheet or email and it auto-parses teams, dates, and times. Roster import from CSV is also supported.",
   },
   {
     q: 'What happens if there is no internet at the gym?',
@@ -186,34 +197,10 @@ const FAQS = [
   },
 ]
 
-const TESTIMONIALS = [
-  {
-    quote:
-      "We've been running our rec league with spreadsheets for 8 years. Tipoff replaced all of it in a week. Players actually brag about their stats now.",
-    name: 'Marcus T.',
-    role: 'League Director, Chicago',
-    rating: 5,
-  },
-  {
-    quote:
-      'The scorekeeper handoff is genius. I used to scramble to find someone. Now I just send a QR code to whoever shows up early.',
-    name: 'Destiny R.',
-    role: 'Tournament Organizer, Atlanta',
-    rating: 5,
-  },
-  {
-    quote:
-      'Registration went from Venmo chaos to fully automated. My players pay online and I see it in my Stripe account instantly.',
-    name: 'Coach Jerome W.',
-    role: 'Recreation Director, Houston',
-    rating: 5,
-  },
-]
-
 const STATS = [
   { value: 'Free', label: 'To get started' },
-  { value: '4%', label: 'Fee per registration — leagues' },
-  { value: '5%', label: 'Fee per entry — tournaments, capped at $999' },
+  { value: '4%', label: 'Per registration (leagues)' },
+  { value: '5%', label: 'Per entry (tournaments, $999 cap)' },
   { value: '0', label: 'Lock-in contracts' },
 ]
 
@@ -224,7 +211,7 @@ function WaitlistForm() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [message, setMessage] = useState('')
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.SyntheticEvent) {
     e.preventDefault()
     setStatus('loading')
     try {
@@ -298,9 +285,9 @@ function NavBar() {
 
       <div className="hidden md:flex items-center gap-8 text-sm text-text-secondary">
         <Link href="#features" className="hover:text-text transition-colors">Features</Link>
+        <Link href="#for-players" className="hover:text-text transition-colors">For Players</Link>
         <Link href="#pricing" className="hover:text-text transition-colors">Pricing</Link>
         <Link href="#faq" className="hover:text-text transition-colors">FAQ</Link>
-        <Link href="/blog" className="hover:text-text transition-colors">Blog</Link>
       </div>
 
       <div className="flex items-center gap-3">
@@ -348,17 +335,21 @@ function HeroSection() {
 
         {/* Subhead */}
         <p className="text-lg md:text-xl text-text-secondary max-w-2xl mx-auto mb-10 leading-relaxed">
-          Two front doors, one platform. Run a <strong className="text-text">rec league</strong>, <strong className="text-text">AAU program</strong>, or <strong className="text-text">weekend tournament</strong> — same setup, same dashboard. Registrations, schedules, brackets, live scoring, AI recaps. Replace your clipboards.
+          Where leagues run. Where players shine. Where parents follow.
+          <br className="hidden md:block" />
+          <span className="text-text-muted text-base">
+            Schedules, live scores, stats, recaps — all in one place. No spreadsheets. No group chats. No app download.
+          </span>
         </p>
 
-        {/* CTAs */}
+        {/* CTAs — two doors */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
           <Link href="/signup" className="btn btn-primary btn-lg w-full sm:w-auto">
-            Start for free
+            Start your free league
             <ArrowRight className="w-5 h-5" />
           </Link>
-          <Link href="#features" className="btn btn-secondary btn-lg w-full sm:w-auto">
-            See how it works
+          <Link href="#for-players" className="btn btn-secondary btn-lg w-full sm:w-auto">
+            I'm a player or parent
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -480,13 +471,13 @@ function ProblemSection() {
         <div className="text-center mb-16">
           <p className="section-eyebrow mb-3">The Problem</p>
           <h2 className="font-display text-5xl md:text-6xl text-text leading-none mb-4">
-            RUNNING A LEAGUE
+            GRASSROOTS BALL
             <br />
-            SHOULDN'T BE THIS HARD
+            DESERVES BETTER
           </h2>
           <p className="text-text-secondary max-w-2xl mx-auto">
-            Most rec league directors, AAU program managers, and tournament organizers spend
-            10+ hours a week on logistics that should take minutes. Sound familiar?
+            Directors burning weekends on logistics. Players with nothing to show for a great season.
+            Parents driving blind. It all gets fixed the moment a league runs on Tipoff.
           </p>
         </div>
 
@@ -504,7 +495,7 @@ function ProblemSection() {
 
         <div className="mt-8 p-6 bg-accent-muted border border-accent/20 rounded-xl text-center">
           <p className="text-accent font-semibold">
-            Tipoff replaces all of this with one platform — built specifically for basketball directors.
+            Tipoff replaces all of this. One platform for directors, players, and parents alike.
           </p>
         </div>
       </div>
@@ -547,9 +538,179 @@ function FeaturesSection() {
   )
 }
 
+function PlayerParentSection() {
+  return (
+    <section id="for-players" className="py-24 px-4">
+      <div className="max-w-5xl mx-auto">
+        <div className="text-center mb-16">
+          <p className="section-eyebrow mb-3">For Players & Parents</p>
+          <h2 className="font-display text-5xl md:text-6xl text-text leading-none mb-4">
+            YOUR SEASON.
+            <br />
+            <span className="text-gradient">DOCUMENTED.</span>
+          </h2>
+          <p className="text-text-secondary max-w-2xl mx-auto">
+            Tipoff isn't just a tool for directors. It's where players build their basketball résumé
+            and parents never miss a moment.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+          {/* Players card */}
+          <div className="card p-8 flex flex-col gap-6 border border-border">
+            <div>
+              <span className="badge badge-accent mb-4">For Players</span>
+              <h3 className="font-display text-3xl text-text leading-none mb-3">
+                YOUR CAREER.<br />YOUR NUMBERS.<br />FOREVER.
+              </h3>
+              <p className="text-text-secondary text-sm leading-relaxed">
+                Every point, assist, and steal rolls up into your player profile across every league
+                and season you play on Tipoff. Claim your page and share it. No app download needed.
+              </p>
+            </div>
+
+            {/* Mock player profile card */}
+            <div className="bg-surface-2 rounded-xl border border-border overflow-hidden">
+              <div className="px-5 py-4 border-b border-border flex items-center gap-4">
+                <div className="w-12 h-12 rounded-full bg-accent/20 flex items-center justify-center flex-shrink-0">
+                  <span className="font-display text-accent text-lg">23</span>
+                </div>
+                <div>
+                  <div className="font-semibold text-text text-sm">DeShawn Jordan</div>
+                  <div className="text-xs text-text-muted">Chicago Ballers · Men's Open</div>
+                </div>
+                <div className="ml-auto">
+                  <span className="badge badge-accent">Season 4</span>
+                </div>
+              </div>
+              {/* Career stat bar */}
+              <div className="grid grid-cols-4 divide-x divide-border">
+                {[
+                  { label: 'Career PTS', val: '847' },
+                  { label: 'PPG', val: '18.2' },
+                  { label: 'APG', val: '4.1' },
+                  { label: 'Seasons', val: '4' },
+                ].map((s) => (
+                  <div key={s.label} className="px-3 py-4 text-center">
+                    <div className="font-display text-xl text-accent leading-none mb-1">{s.val}</div>
+                    <div className="text-xs text-text-muted">{s.label}</div>
+                  </div>
+                ))}
+              </div>
+              {/* Recent games */}
+              <div className="px-5 py-3 border-t border-border">
+                <div className="text-xs text-text-muted mb-2 font-semibold uppercase tracking-wider">Recent</div>
+                <div className="space-y-2">
+                  {[
+                    { game: 'vs Hoopers', pts: 34, ast: 3, reb: 6, result: 'W' },
+                    { game: 'vs Rim Rockers', pts: 22, ast: 5, reb: 4, result: 'W' },
+                  ].map((g) => (
+                    <div key={g.game} className="flex items-center justify-between text-xs">
+                      <span className="text-text-secondary">{g.game}</span>
+                      <div className="flex items-center gap-3 font-mono">
+                        <span className="text-text">{g.pts}pts</span>
+                        <span className="text-text-muted">{g.ast}ast</span>
+                        <span className="text-text-muted">{g.reb}reb</span>
+                        <span className="text-success font-bold">{g.result}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <ul className="space-y-3">
+              {[
+                'Career stats persist across every league and season',
+                'Shareable profile link, no account required to view',
+                'Claim your page in seconds with your phone number',
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2 text-sm">
+                  <CheckCircle2 className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                  <span className="text-text-secondary">{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Parents card */}
+          <div className="card p-8 flex flex-col gap-6 border border-border">
+            <div>
+              <span className="badge bg-gold/10 text-gold border border-gold/20 mb-4">For Parents</span>
+              <h3 className="font-display text-3xl text-text leading-none mb-3">
+                KNOW THE SCORE<br />BEFORE YOU<br />PARK THE CAR.
+              </h3>
+              <p className="text-text-secondary text-sm leading-relaxed">
+                Live scores, the full schedule, and game recaps, all from a single link your director
+                shares. No app. No account. Just open it and follow along.
+              </p>
+            </div>
+
+            {/* Mock live score widget */}
+            <div className="bg-surface-2 rounded-xl border border-border overflow-hidden">
+              {/* Live game header */}
+              <div className="px-5 py-3 border-b border-border flex items-center gap-2">
+                <span className="live-dot" />
+                <span className="text-xs font-semibold text-accent uppercase tracking-wider">Live Now</span>
+                <span className="text-xs text-text-muted ml-auto font-mono">Q3 · 8:14</span>
+              </div>
+              {/* Score */}
+              <div className="px-5 py-6 flex items-center justify-between">
+                <div className="text-center">
+                  <div className="text-xs text-text-muted mb-1">BALLERS</div>
+                  <div className="font-display text-5xl text-accent leading-none">54</div>
+                </div>
+                <div className="font-display text-xl text-text-muted">VS</div>
+                <div className="text-center">
+                  <div className="text-xs text-text-muted mb-1">HOOPERS</div>
+                  <div className="font-display text-5xl text-text leading-none">49</div>
+                </div>
+              </div>
+              {/* Last play */}
+              <div className="px-5 py-3 border-t border-border text-xs text-text-muted flex items-center justify-between">
+                <span>#23 Jordan — 3 PTS · 8:21 Q3</span>
+                <span className="flex items-center gap-1">👁 <span className="text-text-secondary">62 watching</span></span>
+              </div>
+            </div>
+
+            {/* Upcoming game card */}
+            <div className="bg-surface-2 rounded-xl border border-border px-5 py-4">
+              <div className="text-xs text-text-muted mb-2 font-semibold uppercase tracking-wider">Next game</div>
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-sm font-medium text-text">Ballers vs Rim Rockers</div>
+                  <div className="text-xs text-text-muted mt-0.5">Thu, May 22 · 7:00 PM · Park District Gym</div>
+                </div>
+                <div className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0">
+                  <span className="text-sm">📅</span>
+                </div>
+              </div>
+            </div>
+
+            <ul className="space-y-3">
+              {[
+                'Live scores, updated in real time',
+                'Full schedule in one place — no more "when is the game?" texts',
+                'Instant recap after every final buzzer',
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2 text-sm">
+                  <CheckCircle2 className="w-4 h-4 text-gold flex-shrink-0 mt-0.5" />
+                  <span className="text-text-secondary">{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function ScorekeeperSection() {
   return (
-    <section className="py-24 px-4 overflow-hidden">
+    <section className="py-24 px-4 overflow-hidden bg-surface/50">
       <div className="max-w-5xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div>
@@ -562,14 +723,14 @@ function ScorekeeperSection() {
             <p className="text-text-secondary mb-8 leading-relaxed">
               No more scrambling to find a scorekeeper. Before tip-off, open Tipoff and hand off
               the session via QR code, PIN, or SMS. The person on the sideline taps their phone
-              and they're live — no download, no account, no friction.
+              and they're live. No download, no account, no friction.
             </p>
             <ul className="space-y-4 mb-8">
               {[
-                { icon: '📱', text: 'QR code on your screen — scan and go' },
-                { icon: '🔢', text: '6-digit PIN — just read it out loud' },
-                { icon: '💬', text: 'SMS link — send to anyone\'s number' },
-                { icon: '📶', text: 'Offline mode — works with no WiFi' },
+                { icon: '📱', text: 'QR code on your screen. Scan and go.' },
+                { icon: '🔢', text: '6-digit PIN. Just read it out loud.' },
+                { icon: '💬', text: 'SMS link to any phone number' },
+                { icon: '📶', text: 'Works offline with no WiFi' },
               ].map((item) => (
                 <li key={item.text} className="flex items-start gap-3">
                   <span className="text-xl flex-shrink-0">{item.icon}</span>
@@ -652,7 +813,7 @@ function ScorekeeperSection() {
 
 function AISection() {
   return (
-    <section className="py-24 px-4 bg-surface/50 overflow-hidden">
+    <section className="py-24 px-4 overflow-hidden">
       <div className="max-w-5xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           {/* Recap card */}
@@ -695,7 +856,7 @@ function AISection() {
             </div>
             {/* Floating share badge */}
             <div className="absolute -bottom-4 -right-4 bg-gold rounded-xl px-4 py-2 shadow-xl shadow-gold/30">
-              <div className="text-sm font-bold text-bg">📤 Shared 23x</div>
+              <div className="text-sm font-bold text-bg">📤 Shared 23×</div>
             </div>
           </div>
 
@@ -707,53 +868,20 @@ function AISection() {
               GETS A STORY
             </h2>
             <p className="text-text-secondary mb-6 leading-relaxed">
-              Tipoff auto-generates game recaps the moment the final whistle
-              blows. Headline, narrative, key plays, box score — all in seconds. Players share
-              them. Fans read them. Directors look like pros.
+              The moment the final buzzer sounds, Tipoff writes the story of the game.
+              Headline, narrative, key plays, full box score — all in seconds.
+              The player who dropped 34 shares it. Their parents screenshot it.
+              The memories don't disappear when the season ends.
             </p>
             <p className="text-text-secondary mb-8 leading-relaxed">
               Got a scorebook from a game played offline? Upload a photo and our OCR pipeline
-              extracts every stat — player by player.
+              extracts every stat, player by player, so no one's night goes undocumented.
             </p>
             <Link href="/signup" className="btn btn-primary">
               Try it yourself
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function TestimonialsSection() {
-  return (
-    <section className="py-24 px-4">
-      <div className="max-w-5xl mx-auto">
-        <div className="text-center mb-16">
-          <p className="section-eyebrow mb-3">Testimonials</p>
-          <h2 className="font-display text-5xl md:text-6xl text-text leading-none">
-            DIRECTORS LOVE IT
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {TESTIMONIALS.map((t) => (
-            <div key={t.name} className="card p-6 flex flex-col gap-4">
-              <div className="flex gap-0.5">
-                {Array.from({ length: t.rating }).map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-gold text-gold" />
-                ))}
-              </div>
-              <blockquote className="text-text-secondary text-sm leading-relaxed flex-1">
-                "{t.quote}"
-              </blockquote>
-              <div>
-                <div className="font-semibold text-text text-sm">{t.name}</div>
-                <div className="text-xs text-text-muted">{t.role}</div>
-              </div>
-            </div>
-          ))}
         </div>
       </div>
     </section>
@@ -773,7 +901,7 @@ function PricingSection() {
           </h2>
           <p className="text-text-secondary max-w-xl mx-auto">
             No upfront cost. No monthly fee required. We earn a small platform fee only when
-            players register — our incentives are perfectly aligned with yours.
+            players register. Our incentives are aligned with yours.
           </p>
         </div>
 
@@ -887,8 +1015,8 @@ function CTASection() {
           <span className="text-gradient">ELEVATED.</span>
         </h2>
         <p className="text-text-secondary text-lg mb-10 max-w-xl mx-auto">
-          Be one of the first directors to run your league, AAU program, or tournament on
-          Tipoff. Set up in under 10 minutes — free.
+          Be one of the first to run your league, AAU program, or tournament on Tipoff.
+          Give your players the stats page they've always deserved.
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <Link href="/signup" className="btn btn-primary btn-lg w-full sm:w-auto">
@@ -910,7 +1038,6 @@ function Footer() {
       <div className="max-w-5xl mx-auto">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
           <div className="col-span-2 md:col-span-1">
-            {/* lockup-dark: 4:1 horizontal with mark + wordmark, no separate text needed */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/tipoff-lockup-dark.svg" alt="Tipoff" className="h-7 w-auto mb-3" />
             <p className="text-sm text-text-muted leading-relaxed">
@@ -987,9 +1114,9 @@ export default function LandingPage() {
         <StatsSection />
         <ProblemSection />
         <FeaturesSection />
+        <PlayerParentSection />
         <ScorekeeperSection />
         <AISection />
-        <TestimonialsSection />
         <PricingSection />
         <FAQSection />
         <CTASection />
