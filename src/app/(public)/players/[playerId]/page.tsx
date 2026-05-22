@@ -216,35 +216,33 @@ export default async function PlayerProfilePage({
           <h1 className="font-display text-4xl md:text-6xl text-text leading-none">
             {displayName.toUpperCase()}
           </h1>
-          <div className="flex items-center gap-2 flex-wrap">
-            {/* Position + jersey grouped so they never split across lines */}
-            {(player.position || membership?.jersey_number != null) && (
-              <span className="inline-flex items-center gap-1.5 flex-shrink-0">
-                {player.position && <Badge variant="accent">{player.position}</Badge>}
-                {membership?.jersey_number != null && (
-                  <span className="text-sm text-text-muted font-mono">#{membership.jersey_number}</span>
-                )}
-              </span>
-            )}
-            {team && league && orgSlug && (
-              <>
-                <span className="text-text-muted/40">·</span>
-                <Link
-                  href={`/${orgSlug}/${league.slug}/teams/${team.id}`}
-                  className="text-sm text-text-secondary hover:text-accent transition-colors font-medium"
-                >
-                  {team.name}
-                </Link>
-                <span className="text-text-muted/40">·</span>
-                <Link
-                  href={`/${orgSlug}/${league.slug}`}
-                  className="text-sm text-text-muted hover:text-text transition-colors"
-                >
-                  {league.name}
-                </Link>
-              </>
-            )}
-          </div>
+          {/* Row 1: position + jersey */}
+          {(player.position || membership?.jersey_number != null) && (
+            <div className="flex items-center gap-2">
+              {player.position && <Badge variant="accent">{player.position}</Badge>}
+              {membership?.jersey_number != null && (
+                <span className="text-sm text-text-muted font-mono">#{membership.jersey_number}</span>
+              )}
+            </div>
+          )}
+          {/* Row 2: team → league breadcrumb — plain inline text, no flex alignment needed */}
+          {team && league && orgSlug && (
+            <p className="text-sm">
+              <Link
+                href={`/${orgSlug}/${league.slug}/teams/${team.id}`}
+                className="text-text-secondary hover:text-accent transition-colors font-medium"
+              >
+                {team.name}
+              </Link>
+              <span className="text-text-muted mx-1.5">·</span>
+              <Link
+                href={`/${orgSlug}/${league.slug}`}
+                className="text-text-muted hover:text-text transition-colors"
+              >
+                {league.name}
+              </Link>
+            </p>
+          )}
           {/* Team record */}
           {team && (
             <p className="text-xs text-text-muted font-mono">
@@ -393,9 +391,9 @@ export default async function PlayerProfilePage({
                       {playerGs && (playerGs.pts > 0 || playerGs.reb > 0 || playerGs.ast > 0) && (
                         <div className="flex items-center gap-2 text-xs font-mono flex-shrink-0 hidden sm:flex">
                           <span className="text-text font-semibold">{playerGs.pts} PTS</span>
-                          <span className="text-text-muted">·</span>
+                          <span className="w-1 h-1 rounded-full bg-text-muted flex-shrink-0" aria-hidden="true" />
                           <span className="text-text-muted">{playerGs.reb} REB</span>
-                          <span className="text-text-muted">·</span>
+                          <span className="w-1 h-1 rounded-full bg-text-muted flex-shrink-0" aria-hidden="true" />
                           <span className="text-text-muted">{playerGs.ast} AST</span>
                         </div>
                       )}

@@ -169,7 +169,7 @@ supabase/
 
 scripts/
 └── seed-demo.sql              # Demo data: South Side Hoops org, spring league, 8 teams, 40 players,
-                               # 10 games (5 final w/ box score + recap, 5 upcoming), career stats
+                               # 11 games (5 final w/ box scores + AI recaps, 1 live in-progress, 5 upcoming)
                                # Run in Supabase dashboard SQL editor
 
 middleware.ts                  # Supabase session refresh on every request
@@ -396,11 +396,11 @@ Cost: ~$0.05–0.10/scorebook.
   em dashes cleaned up to conservative use only
 - **Public league pages** (fan-facing, fully functional, demo-ready):
   - `/(public)/layout.tsx` — sticky nav + "Powered by Tipoff" footer
-  - `/(public)/[orgSlug]/[leagueSlug]/page.tsx` — schedule, standings (W/L/PCT/GB/PF/PA), teams grid
-  - `/(public)/[orgSlug]/[leagueSlug]/games/[gameId]/page.tsx` — score hero, quarter scores, AI recap article, box score per team
-  - `/(public)/[orgSlug]/[leagueSlug]/teams/[teamId]/page.tsx` — record, roster, game results (home/away perspective)
-  - `/(public)/players/[playerId]/page.tsx` — career stats tile (PPG/RPG/APG/SPG), shooting splits, recent games
-- **Demo seed data** (`scripts/seed-demo.sql`) — South Side Hoops org, Men's Spring League 2026, 8 teams, 40 players, realistic game events, AI recap article; run in Supabase SQL editor to populate demo
+  - `/(public)/[orgSlug]/[leagueSlug]/page.tsx` — schedule (day/date callout), Live Now section, standings, league leaders, teams grid
+  - `/(public)/[orgSlug]/[leagueSlug]/games/[gameId]/page.tsx` — score hero, quarter scores, game leaders, box score; box score + leaders shown for both `final` and `in_progress`
+  - `/(public)/[orgSlug]/[leagueSlug]/teams/[teamId]/page.tsx` — record, PPG/OPP PPG/DIFF stats bar, roster (PPG/RPG/APG), game history
+  - `/(public)/players/[playerId]/page.tsx` — career stats (PPG/RPG/APG/SPG), shooting splits, per-game stat lines in recent games history
+- **Demo seed data** (`scripts/seed-demo.sql`) — South Side Hoops org, Men's Spring League 2026, 8 teams, 40 players; 11 games: 5 final with full box scores + AI recap articles, 1 live in-progress (Q3, tied), 5 upcoming; run in Supabase SQL editor
 
 **Post-signup flow (current):**
 1. Signup → email confirm → `/api/auth/callback` → `/dashboard`
