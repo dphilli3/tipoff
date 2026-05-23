@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { Plus, ArrowLeft } from 'lucide-react'
+import { Plus, ArrowLeft, ClipboardList } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { GameStatusBadge } from '@/components/ui/badge'
 import type { GameStatus } from '@/types/database'
@@ -29,9 +29,9 @@ export default async function SchedulePage({ params }: Props) {
   /* ── Fetch league name ────────────────────────────────────────────────── */
   const { data: league } = (await q
     .from('leagues')
-    .select('name, league_type')
+    .select('name, league_type, slug, organizations(slug)')
     .eq('id', leagueId)
-    .single()) as { data: { name: string; league_type: string } | null }
+    .single()) as { data: { name: string; league_type: string; slug: string; organizations: { slug: string } } | null }
 
   if (!league) notFound()
 
@@ -143,6 +143,8 @@ export default async function SchedulePage({ params }: Props) {
                 key={game.id}
                 game={game}
                 leagueId={leagueId}
+                orgSlug={(league.organizations as { slug: string }).slug}
+                leagueSlug={league.slug}
                 formatTime={formatTime}
               />
             ))}
@@ -165,17 +167,30 @@ export default async function SchedulePage({ params }: Props) {
 function GameRow({
   game,
   leagueId,
+  orgSlug,
+  leagueSlug,
   formatTime,
 }: {
   game: GameRow
   leagueId: string
+  orgSlug: string
+  leagueSlug: string
   formatTime: (s: string) => string
 }) {
   const isLive = game.status === 'in_progress'
   const isFinal = game.status === 'final'
 
+  // Final → public game detail so director can see box score / recap
+  // Scheduled or live → scorekeeper setup
+  const rowHref = isFinal
+    ? `/${orgSlug}/${leagueSlug}/games/${game.id}`
+    : `/dashboard/leagues/${leagueId}/games/${game.id}/scorekeeper`
+
   return (
-    <div className="bg-surface border border-border rounded-xl px-4 py-3 flex items-center gap-4 flex-wrap">
+    <Link
+      href={rowHref}
+      className="bg-surface border border-border rounded-xl px-4 py-3 flex items-center gap-4 flex-wrap hover:border-accent/30 hover:bg-surface-2/50 transition-all"
+    >
       {/* Time */}
       <div className="w-16 flex-shrink-0">
         <p className="text-xs text-text-muted font-mono">{formatTime(game.scheduled_at)}</p>
@@ -200,19 +215,13 @@ function GameRow({
         </span>
       )}
 
-      {/* Status */}
+      {/* Status + scorekeeper link */}
       <div className="flex items-center gap-2 flex-shrink-0">
         <GameStatusBadge status={game.status} />
-        {game.status === 'scheduled' && (
-          <Link
-            href={`/dashboard/leagues/${leagueId}/games/${game.id}/scorekeeper`}
-            className="text-xs text-text-muted hover:text-accent transition-colors"
-            title="Scorekeeper setup"
-          >
-            🎙
-          </Link>
+        {(game.status === 'scheduled' || game.status === 'in_progress') && (
+          <ClipboardList className="w-4 h-4 text-text-muted" aria-label="Scorekeeper setup" />
         )}
       </div>
-    </div>
+    </Link>
   )
 }

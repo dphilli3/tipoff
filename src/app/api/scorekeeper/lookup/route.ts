@@ -39,21 +39,28 @@ export async function POST(req: NextRequest) {
   if (!games || games.length === 0)
     return NextResponse.json({ error: 'No active game found for that PIN.' }, { status: 404 })
 
-  // Pick the game closest to now within the valid window
+  // Pick the game within the active window:
+  // Opens 30 min before tip, expires 1 hour after tip (unless already in_progress)
   const now = Date.now()
-  const WINDOW_BEFORE = 2 * 60 * 60 * 1000  // 2 hours before tip
-  const WINDOW_AFTER  = 4 * 60 * 60 * 1000  // 4 hours after tip (gym delays happen)
+  const WINDOW_BEFORE = 30 * 60 * 1000   // 30 min before tip
+  const WINDOW_AFTER  = 60 * 60 * 1000   // 1 hour after tip
 
   const active = games.find((g) => {
     const tip = new Date(g.scheduled_at).getTime()
+    // Always valid if game has already started
+    if (g.status === 'in_progress') return true
     return now >= tip - WINDOW_BEFORE && now <= tip + WINDOW_AFTER
   })
 
-  if (!active)
-    return NextResponse.json(
-      { error: 'PIN found but game is outside its active window. Check the time or ask the director.' },
-      { status: 404 }
-    )
+  if (!active) {
+    const next = games[0]
+    const tip = new Date(next.scheduled_at).getTime()
+    const minsUntilOpen = Math.ceil((tip - WINDOW_BEFORE - now) / 60000)
+    const msg = minsUntilOpen > 0
+      ? `PIN opens ${minsUntilOpen} min before tip-off. Come back at ${new Date(tip - WINDOW_BEFORE).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}.`
+      : 'PIN window has closed for this game. Ask the director for the direct link.'
+    return NextResponse.json({ error: msg }, { status: 404 })
+  }
 
   return NextResponse.json({ token: active.scorekeeper_link_token })
 }
