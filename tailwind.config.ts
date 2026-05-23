@@ -9,29 +9,33 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        bg: '#0a0a0a',
-        surface: '#141414',
-        'surface-2': '#1e1e1e',
-        border: '#2a2a2a',
-        'border-2': '#3a3a3a',
+        // Themeable colors — read from CSS variables so light/dark mode works.
+        // Format: space-separated RGB channels → enables Tailwind opacity modifiers
+        // e.g. bg-bg/50 → rgb(var(--color-bg) / 0.5)
+        bg:          'rgb(var(--color-bg) / <alpha-value>)',
+        surface:     'rgb(var(--color-surface) / <alpha-value>)',
+        'surface-2': 'rgb(var(--color-surface-2) / <alpha-value>)',
+        border:      'rgb(var(--color-border) / <alpha-value>)',
+        'border-2':  'rgb(var(--color-border-2) / <alpha-value>)',
+        text: {
+          DEFAULT:   'rgb(var(--color-text) / <alpha-value>)',
+          secondary: 'rgb(var(--color-text-secondary) / <alpha-value>)',
+          muted:     'rgb(var(--color-text-muted) / <alpha-value>)',
+        },
+        // Brand colors — fixed across themes
         accent: {
           DEFAULT: '#ff4d2e',
-          hover: '#ff3a18',
-          muted: 'rgba(255, 77, 46, 0.15)',
+          hover:   '#ff3a18',
+          muted:   'rgba(255, 77, 46, 0.15)',
         },
         gold: {
           DEFAULT: '#fbbf24',
-          muted: 'rgba(251, 191, 36, 0.15)',
-        },
-        text: {
-          DEFAULT: '#ffffff',
-          secondary: '#a0a0a0',
-          muted: '#6b6b6b',
+          muted:   'rgba(251, 191, 36, 0.15)',
         },
         success: '#22c55e',
         warning: '#f59e0b',
-        error: '#ef4444',
-        info: '#3b82f6',
+        error:   '#ef4444',
+        info:    '#3b82f6',
       },
       fontFamily: {
         display: ['var(--font-bebas)', 'Impact', 'sans-serif'],
