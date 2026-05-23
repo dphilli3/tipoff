@@ -9,7 +9,8 @@ const PROTECTED_PREFIXES = [
   '/dashboard',
   '/create',
   '/settings',
-  '/scorekeeper',
+  // /scorekeeper is intentionally NOT protected — the token in the URL is the credential.
+  // Scorekeepers have no account and need no login.
 ]
 
 /**
