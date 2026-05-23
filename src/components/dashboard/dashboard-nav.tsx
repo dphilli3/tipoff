@@ -4,8 +4,9 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { User } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/client'
-import { Bell, Plus, LogOut, Settings, ChevronDown } from 'lucide-react'
+import { Bell, Plus, LogOut, Settings, ChevronDown, Sun, Moon } from 'lucide-react'
 import { useState } from 'react'
+import { useTheme } from 'next-themes'
 
 interface DashboardNavProps {
   user: User
@@ -14,6 +15,7 @@ interface DashboardNavProps {
 export function DashboardNav({ user }: DashboardNavProps) {
   const router = useRouter()
   const [profileOpen, setProfileOpen] = useState(false)
+  const { resolvedTheme, setTheme } = useTheme()
 
   const displayName = user.user_metadata?.full_name ?? user.email?.split('@')[0] ?? 'User'
   const initials = displayName
@@ -32,10 +34,14 @@ export function DashboardNav({ user }: DashboardNavProps) {
 
   return (
     <header className="fixed top-0 inset-x-0 z-40 h-16 bg-bg border-b border-border flex items-center px-4 md:px-6 gap-4">
-      {/* Logo */}
+      {/* Logo — dark lockup on dark bg, mark on light bg */}
       <Link href="/dashboard" className="flex-shrink-0 min-h-0">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/tipoff-lockup-dark.svg" alt="Tipoff" className="h-8 w-auto" />
+        <img
+          src={resolvedTheme === 'light' ? '/brand/tipoff-mark.svg' : '/brand/tipoff-lockup-dark.svg'}
+          alt="Tipoff"
+          className="h-8 w-auto"
+        />
       </Link>
 
       {/* Search — hidden on mobile */}
@@ -56,6 +62,15 @@ export function DashboardNav({ user }: DashboardNavProps) {
           <Plus className="w-4 h-4" />
           New League
         </Link>
+
+        {/* Theme toggle */}
+        <button
+          onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+          className="w-9 h-9 flex items-center justify-center rounded-lg text-text-muted hover:text-text hover:bg-surface-2 transition-colors min-h-0"
+          aria-label="Toggle theme"
+        >
+          {resolvedTheme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+        </button>
 
         {/* Notifications */}
         <button className="relative w-9 h-9 flex items-center justify-center rounded-lg text-text-muted hover:text-text hover:bg-surface-2 transition-colors min-h-0">
