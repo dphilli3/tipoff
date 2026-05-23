@@ -133,8 +133,19 @@ src/
 │   │   │   └── teams/[teamId]/page.tsx   # Team page: record, roster table, upcoming + recent games
 │   │   └── players/[playerId]/page.tsx   # Player profile: career stats, shooting splits, recent games
 │   ├── dashboard/             # Authenticated director dashboard
+│   │   ├── _components/       # Shared server components (event-list.tsx)
+│   │   ├── leagues/           # Season leagues list + detail pages
+│   │   ├── tournaments/       # Tournament list page
+│   │   ├── games/             # Cross-league schedule
+│   │   ├── teams/             # All teams across org
+│   │   ├── stats/             # Scoring leaders
+│   │   ├── revenue/           # Revenue breakdown
+│   │   └── settings/          # Account + org settings
 │   ├── scorekeeper/           # Live entry UI — tokenized URL, no login required
+│   │   ├── page.tsx           # PIN entry page
 │   │   └── [token]/
+│   │       ├── page.tsx       # Server wrapper: validates token, loads rosters
+│   │       └── scorekeeper-ui.tsx  # Live scoring client component
 │   ├── login/                 # Supabase Auth — magic link + Google OAuth
 │   ├── signup/
 │   ├── api/
@@ -142,12 +153,19 @@ src/
 │   │   ├── waitlist/          # POST — email capture for waitlist
 │   │   ├── webhooks/stripe/   # Stripe webhook handler
 │   │   ├── recap/generate/    # AI recap generation
-│   │   └── scorebook/extract/ # Claude Vision OCR
+│   │   ├── scorebook/extract/ # Claude Vision OCR
+│   │   ├── games/[gameId]/
+│   │   │   ├── events/        # POST/DELETE game events (token auth)
+│   │   │   ├── status/        # PATCH game status (start/next_quarter/end)
+│   │   │   └── token/         # POST regenerate scorekeeper token + PIN
+│   │   └── scorekeeper/
+│   │       └── lookup/        # POST lookup game by 6-digit PIN
 │   ├── layout.tsx             # Fonts (Bebas Neue, Inter, JetBrains Mono), metadata
 │   └── page.tsx               # Public landing page
 ├── components/
 │   ├── ui/                    # Primitives: Button, Input, Card, Badge
-│   └── dashboard/             # Nav, Sidebar
+│   ├── dashboard/             # Nav, Sidebar
+│   └── providers.tsx          # ThemeProvider (next-themes) — wraps app layout
 ├── lib/
 │   ├── supabase/
 │   │   ├── client.ts          # Browser client (Client Components)
@@ -165,7 +183,8 @@ src/
 
 supabase/
 └── migrations/
-    └── 001_initial_schema.sql # Full schema — run once per environment
+    ├── 001_initial_schema.sql # Full schema — run once per environment
+    └── 002_scorekeeper_pin.sql # Adds scorekeeper_link_pin column + backfill
 
 scripts/
 └── seed-demo.sql              # Demo data: South Side Hoops org, spring league, 8 teams, 40 players,
@@ -273,15 +292,18 @@ games.scorekeeper_link_token  →  /scorekeeper/[token]
 games.scorekeeper_link_pin    →  6-digit fallback at /scorekeeper
 ```
 
-Three entry paths (all resolve to the same game):
-1. **QR code** — director shows phone, volunteer scans with native camera
-2. **PIN** — director reads out the 6-digit code verbally
-3. **SMS** — director pre-assigns a phone number; link delivered via Twilio
+Two live entry paths (SMS deferred post-tournament):
+1. **QR code** — director opens handoff page, volunteer scans with phone camera
+2. **PIN** — director reads 6 digits aloud, scorekeeper types at `/scorekeeper`
 
-Token lifecycle: active from `scheduled_at - 1h` through `scheduled_at + 2h`.
-Directors can revoke/regenerate at any time.
+Token lifecycle:
+- Opens **30 minutes before** `scheduled_at`
+- Expires **1 hour after** `scheduled_at` (if game never started)
+- Always accessible once `status = 'in_progress'` — never locks out mid-game
+- `status = 'final'` → read-only expired screen
 
-Offline support: service worker queues events locally, syncs on reconnect.
+Directors can revoke/regenerate token at any time from the handoff page.
+`/scorekeeper` is excluded from auth middleware — the token IS the credential.
 
 ---
 
@@ -320,15 +342,21 @@ const supabase = createAdminClient()
 
 ## Styling / Design System
 
-| Token | Value | Used for |
-|-------|-------|---------|
-| `accent` / `#ff4d2e` | Tipoff orange-red | CTAs, live indicators, key numbers |
-| `gold` / `#fbbf24` | Gold | Revenue, awards, highlights |
-| `bg` / `#0a0a0a` | Near-black | Page background |
-| `surface` / `#141414` | Dark card | Card backgrounds |
-| `font-display` | Bebas Neue | Headlines, scores, stat numbers |
-| `font-sans` | Inter | Body copy, UI labels |
-| `font-mono` | JetBrains Mono | PIN codes, token strings, stats tables |
+| Token | Dark value | Light value | Used for |
+|-------|-----------|-------------|---------|
+| `accent` / `#ff4d2e` | — | — | CTAs, live indicators, key numbers (fixed) |
+| `gold` / `#fbbf24` | — | — | Revenue, awards, highlights (fixed) |
+| `bg` | `10 10 10` (near-black) | `248 249 250` | Page background |
+| `surface` | `20 20 20` | `255 255 255` | Card backgrounds |
+| `surface-2` | `30 30 30` | `241 243 245` | Input backgrounds, hover states |
+| `text` | `255 255 255` | `17 24 39` | Body text |
+| `text-secondary` | `160 160 160` | `75 85 99` | Secondary labels |
+| `text-muted` | `107 107 107` | `156 163 175` | Placeholders, captions |
+| `font-display` | Bebas Neue | | Headlines, scores, stat numbers |
+| `font-sans` | Inter | | Body copy, UI labels |
+| `font-mono` | JetBrains Mono | | PIN codes, token strings, stats tables |
+
+**Light/dark mode:** `next-themes` adds `.light` or `.dark` to `<html>`. CSS variables use space-separated RGB channels (e.g., `--color-bg: 10 10 10`) so Tailwind opacity modifiers work: `bg-bg/50` → `rgb(var(--color-bg) / 0.5)`. Accent and gold stay as hex — they don't need opacity variants.
 
 CSS component classes live in `src/app/globals.css`:
 `.btn`, `.btn-primary`, `.btn-secondary`, `.card`, `.card-hover`, `.badge`, `.badge-accent`,
@@ -418,6 +446,21 @@ Cost: ~$0.05–0.10/scorebook.
   - `/dashboard/leagues/[id]/settings` — edit name/dates/visibility; format is read-only post-creation
   - `/dashboard/leagues/[id]/games/[gameId]/scorekeeper` — stub, labeled "Coming June 26"
 - `types/database.ts`: added `Relationships: []` to all table definitions to satisfy `@supabase/supabase-js` v2.45's `GenericTable` constraint. Query results still need explicit type casts (e.g., `as League | null`) — same pattern used throughout the codebase.
+- **Scorekeeper handoff** (`/dashboard/leagues/[id]/games/[gameId]/scorekeeper`):
+  - Director page shows QR code (via `api.qrserver.com`), 6-digit PIN, copy link, open in tab, regenerate
+  - QR code links to `${NEXT_PUBLIC_APP_URL}/scorekeeper/[token]` — env var must be set in Vercel
+  - `supabase/migrations/002_scorekeeper_pin.sql` — adds `scorekeeper_link_pin` column, backfills existing games
+- **Live scoring UI** (`/scorekeeper/[token]`):
+  - Server wrapper enforces time window (30 min before tip / 1 hour after); always open if `in_progress`
+  - `ScorekeeperUI` client component: sticky score bar, quarter scores, team tabs, player grid
+  - Scoring buttons (2 PTS, 3 PTS, FREE THROW), stat buttons (OFF REB, DEF REB, ASSIST, STEAL, BLOCK, TOV, FOUL)
+  - Undo last action, quarter controls (End Q1–Q4), Start Game / End Game
+  - Supabase Realtime subscription on `games` table — score bar updates live without refresh
+  - All API routes (`/api/games/[gameId]/events`, `/api/games/[gameId]/status`) validate token server-side via admin client — no login required
+- **PIN lookup** (`/scorekeeper`): custom numpad, calls `/api/scorekeeper/lookup`, redirects to `/scorekeeper/[token]`
+- **Dashboard wiring**: game rows link to scorekeeper or public game page (by status); team names link to public team page; dashboard overview "YOUR EVENTS" shows leagues + tournaments combined
+- **Light/dark mode**: `next-themes` ThemeProvider in `src/components/providers.tsx`; CSS variables use space-separated RGB channels so Tailwind opacity modifiers work (`bg-bg/50`); `.light` class on `<html>` overrides all tokens; dashboard nav logo switches between lockup (dark) and mark (light)
+- **Tournaments split**: separate sidebar nav items + pages for Leagues vs Tournaments, each filtering by `league_type`; shared `EventList` server component at `src/app/dashboard/_components/event-list.tsx`
 
 **Access control model:**
 - `/dashboard/*` — director-only, scoped to the logged-in user's org. You only see your leagues, teams, games, revenue.
@@ -441,8 +484,8 @@ Cost: ~$0.05–0.10/scorebook.
 | ✅ Done | CSV bulk import — teams + players (30 teams in one shot) | — |
 | ✅ Done | Director dashboard — leagues, games, teams, stats, revenue, settings | — |
 | ✅ Done | Add team (single) + schedule games + all 404s wired up | — |
-| 🔲 | Scorekeeper handoff — tokenized URL, QR code, 6-digit PIN | June 26 |
-| 🔲 | Live scoring UI — mobile event entry, real-time score updates | June 26 |
+| ✅ Done | Scorekeeper handoff — tokenized URL, QR code, 6-digit PIN | — |
+| ✅ Done | Live scoring UI — mobile event entry, real-time score updates | — |
 | 🔲 | Bracket view (public) + AI recap auto-trigger on game final | July 10 |
 | 🔲 | QA + stress test with real data, director prep | July 24 |
 | 🎯 | **July tournament — ~30 teams, live** | July 26–27 |
@@ -453,7 +496,7 @@ Cost: ~$0.05–0.10/scorebook.
 - Guest opponent — `home_team_name` / `away_team_name` nullable fields for games where opponent isn't on Tipoff. Needed for AAU + poorly-run tournaments.
 - AAU club-as-customer — independent team profiles that persist across orgs. Build after tournament organizer flow is proven.
 
-**Active branch:** `feat/team-schedule-management` — add team, schedule games, all dashboard 404s wired up, sidebar restored. Not yet merged to main.
+**Active branch:** All recent feature branches merged to `main`. No outstanding WIP branches. Next up: bracket view + AI recap auto-trigger.
 
 **Post-MVP:** Stripe Connect, registration flow, referee management, SMS/email reminders, share graphics, custom branding, photo OCR.
 
@@ -477,9 +520,22 @@ Cost: ~$0.05–0.10/scorebook.
 | `src/app/dashboard/leagues/[id]/teams/import/page.tsx` | CSV bulk import — parse + preview + import teams/players |
 | `src/app/dashboard/leagues/[id]/games/page.tsx` | Schedule view — games grouped by date, scorekeeper link per game |
 | `src/app/dashboard/leagues/[id]/settings/page.tsx` | League settings — edit name/dates/visibility, PATCH /api/leagues/[id] |
+| `src/app/dashboard/leagues/[id]/games/[gameId]/scorekeeper/page.tsx` | Director handoff — QR code, PIN display, copy link, regenerate |
+| `src/app/dashboard/leagues/[id]/games/[gameId]/scorekeeper/scorekeeper-handoff.tsx` | Client component for handoff UI |
+| `src/app/dashboard/leagues/page.tsx` | Leagues list — season-type events only, uses EventList |
+| `src/app/dashboard/tournaments/page.tsx` | Tournaments list — tournament-type events only, uses EventList |
+| `src/app/dashboard/_components/event-list.tsx` | Shared server component — renders league or tournament list filtered by `league_type` |
+| `src/app/scorekeeper/page.tsx` | PIN entry page — custom numpad, looks up game, redirects to token URL |
+| `src/app/scorekeeper/[token]/page.tsx` | Server wrapper — validates token, enforces time window, loads rosters |
+| `src/app/scorekeeper/[token]/scorekeeper-ui.tsx` | Live scoring client — event entry, Realtime score updates, quarter controls |
+| `src/components/providers.tsx` | ThemeProvider wrapper (next-themes) — wraps app layout |
+| `src/app/api/games/[gameId]/events/route.ts` | POST/DELETE game events — token auth via admin client, no session required |
+| `src/app/api/games/[gameId]/status/route.ts` | PATCH game status — start_game / next_quarter / end_game actions |
+| `src/app/api/games/[gameId]/token/route.ts` | POST regenerate scorekeeper token + PIN — director-only (session required) |
+| `src/app/api/scorekeeper/lookup/route.ts` | POST lookup game by 6-digit PIN within time window |
 | `src/app/api/leagues/[id]/import/route.ts` | POST — bulk insert teams + players from CSV rows |
 | `src/app/api/leagues/[id]/teams/route.ts` | POST — create single team in default division |
-| `src/app/api/leagues/[id]/games/route.ts` | POST — create scheduled game |
+| `src/app/api/leagues/[id]/games/route.ts` | POST — create scheduled game (generates PIN automatically) |
 | `src/app/api/leagues/[id]/route.ts` | PATCH — update league name/dates/visibility |
 | `src/app/api/waitlist/route.ts` | POST endpoint — captures email into `waitlist` table |
 | `src/lib/stripe/index.ts` | Fee calc + Checkout + Connect + Pro subscription |
@@ -488,6 +544,7 @@ Cost: ~$0.05–0.10/scorebook.
 | `src/lib/brackets/index.ts` | Tournament bracket logic |
 | `src/types/database.ts` | All TS types + `Database` generic for Supabase client |
 | `supabase/migrations/001_initial_schema.sql` | Full Postgres schema, triggers, RLS policies |
+| `supabase/migrations/002_scorekeeper_pin.sql` | Adds `scorekeeper_link_pin` column, backfills existing games |
 | `scripts/seed-demo.sql` | Demo data — run in Supabase SQL editor to populate South Side Hoops demo |
 
 ---
