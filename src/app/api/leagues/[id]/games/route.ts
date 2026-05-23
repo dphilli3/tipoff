@@ -12,6 +12,10 @@ function randomToken() {
   return crypto.randomUUID().replace(/-/g, '')
 }
 
+function randomPin() {
+  return String(Math.floor(Math.random() * 1_000_000)).padStart(6, '0')
+}
+
 export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -74,6 +78,7 @@ export async function POST(
       home_q1: 0, home_q2: 0, home_q3: 0, home_q4: 0,
       away_q1: 0, away_q2: 0, away_q3: 0, away_q4: 0,
       scorekeeper_link_token: randomToken(),
+      scorekeeper_link_pin: randomPin(),
     })
     .select('id')
     .single()) as { data: { id: string } | null; error: { message: string } | null }
