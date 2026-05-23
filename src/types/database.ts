@@ -338,76 +338,91 @@ export interface Database {
         Row: Organization
         Insert: Omit<Organization, 'id' | 'created_at' | 'updated_at'>
         Update: Partial<Omit<Organization, 'id' | 'created_at'>>
+        Relationships: []
       }
       memberships: {
         Row: Membership
         Insert: Omit<Membership, 'id' | 'created_at'>
         Update: Partial<Omit<Membership, 'id' | 'created_at'>>
+        Relationships: []
       }
       leagues: {
         Row: League
         Insert: Omit<League, 'id' | 'created_at' | 'updated_at'>
         Update: Partial<Omit<League, 'id' | 'created_at'>>
+        Relationships: []
       }
       divisions: {
         Row: Division
         Insert: Omit<Division, 'id' | 'created_at'>
         Update: Partial<Omit<Division, 'id' | 'created_at'>>
+        Relationships: []
       }
       teams: {
         Row: Team
         Insert: Omit<Team, 'id' | 'created_at' | 'updated_at'>
         Update: Partial<Omit<Team, 'id' | 'created_at'>>
+        Relationships: []
       }
       players: {
         Row: Player
         Insert: Omit<Player, 'id' | 'created_at'>
         Update: Partial<Omit<Player, 'id' | 'created_at'>>
+        Relationships: []
       }
       team_members: {
         Row: TeamMember
         Insert: Omit<TeamMember, 'id' | 'joined_at'>
         Update: Partial<Omit<TeamMember, 'id' | 'joined_at'>>
+        Relationships: []
       }
       venues: {
         Row: Venue
         Insert: Omit<Venue, 'id' | 'created_at'>
         Update: Partial<Omit<Venue, 'id' | 'created_at'>>
+        Relationships: []
       }
       games: {
         Row: Game
         Insert: Omit<Game, 'id' | 'created_at' | 'updated_at'>
         Update: Partial<Omit<Game, 'id' | 'created_at'>>
+        Relationships: []
       }
       game_events: {
         Row: GameEvent
         Insert: Omit<GameEvent, 'id' | 'entered_at'>
         Update: Partial<Omit<GameEvent, 'id' | 'entered_at'>>
+        Relationships: []
       }
       registrations: {
         Row: Registration
         Insert: Omit<Registration, 'id' | 'created_at'>
         Update: Partial<Omit<Registration, 'id' | 'created_at'>>
+        Relationships: []
       }
       game_recaps: {
         Row: GameRecap
         Insert: Omit<GameRecap, 'id' | 'generated_at'>
         Update: Partial<Omit<GameRecap, 'id'>>
+        Relationships: []
       }
       scorebook_uploads: {
         Row: ScorebookUpload
         Insert: Omit<ScorebookUpload, 'id' | 'created_at'>
         Update: Partial<Omit<ScorebookUpload, 'id' | 'created_at'>>
+        Relationships: []
       }
       notifications: {
         Row: Notification
         Insert: Omit<Notification, 'id' | 'created_at'>
         Update: Partial<Omit<Notification, 'id' | 'created_at'>>
+        Relationships: []
       }
       waitlist: {
         Row: Waitlist
         Insert: Omit<Waitlist, 'id' | 'created_at'>
         Update: Partial<Omit<Waitlist, 'id' | 'created_at'>>
+        Relationships: []
       }
     }
     Views: {

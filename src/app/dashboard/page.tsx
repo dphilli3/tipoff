@@ -285,8 +285,8 @@ function OnboardingPrompt({ userName }: { userName: string }) {
         You&apos;re in our early access program. We&apos;ll personally help you get your
         first league live — check what&apos;s next.
       </p>
-      <Link href="/dashboard/onboarding" className="btn btn-primary btn-lg">
-        See what&apos;s next
+      <Link href="/create" className="btn btn-primary btn-lg">
+        Create your first event
         <ArrowRight className="w-5 h-5" />
       </Link>
     </div>
