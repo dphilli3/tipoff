@@ -14,6 +14,7 @@ type LeagueSummary = Pick<
 
 interface UpcomingGame {
   id: string
+  league_id: string
   scheduled_at: string
   status: GameStatus
   home_score: number
@@ -62,7 +63,7 @@ export default async function DashboardPage() {
     supabase
       .from('games')
       .select(`
-        id, scheduled_at, status, home_score, away_score,
+        id, league_id, scheduled_at, status, home_score, away_score,
         home_team:teams!games_home_team_id_fkey(id, name),
         away_team:teams!games_away_team_id_fkey(id, name)
       `)
@@ -169,9 +170,10 @@ export default async function DashboardPage() {
           ) : (
             <div className="space-y-2">
               {upcomingGames.map((game) => (
-                <div
+                <Link
                   key={game.id}
-                  className="bg-surface border border-border rounded-xl px-4 py-3 flex items-center justify-between gap-4"
+                  href={`/dashboard/leagues/${game.league_id}/games/${game.id}/scorekeeper`}
+                  className="bg-surface border border-border rounded-xl px-4 py-3 flex items-center justify-between gap-4 hover:border-accent/30 hover:bg-surface-2/50 transition-all"
                 >
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-text truncate">
@@ -189,7 +191,7 @@ export default async function DashboardPage() {
                     )}
                     <GameStatusBadge status={game.status} />
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           )}

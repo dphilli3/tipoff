@@ -64,14 +64,18 @@ export function ScorekeeperHandoff({ gameId, scorekeeperUrl, pin: initialPin, st
       </div>
 
       {/* PIN */}
-      <div className="card p-5 flex items-center justify-between gap-4">
-        <div>
-          <p className="text-xs text-text-muted uppercase tracking-wider mb-1">Verbal PIN</p>
-          <p className="font-mono text-4xl font-bold text-text tracking-[0.2em]">
-            {pin ? pin.replace(/(\d{3})(\d{3})/, '$1 $2') : '------'}
-          </p>
-          <p className="text-xs text-text-muted mt-1">Read aloud → they type at tipoff.app/scorekeeper</p>
-        </div>
+      <div className="card p-5 space-y-2">
+        <p className="text-xs text-text-muted uppercase tracking-wider">Verbal PIN — no phone needed</p>
+        <p className="font-mono text-4xl font-bold text-text tracking-[0.2em]">
+          {pin ? pin.replace(/(\d{3})(\d{3})/, '$1 $2') : '------'}
+        </p>
+        <p className="text-xs text-text-muted">
+          Read these 6 digits aloud → scorekeeper opens{' '}
+          <span className="font-mono text-text">
+            {(process.env.NEXT_PUBLIC_APP_URL ?? 'https://gettipoff.vercel.app').replace(/^https?:\/\//, '')}/scorekeeper
+          </span>{' '}
+          and types them in.
+        </p>
       </div>
 
       {/* Actions */}
@@ -81,7 +85,7 @@ export function ScorekeeperHandoff({ gameId, scorekeeperUrl, pin: initialPin, st
           className="btn btn-secondary flex-1"
         >
           {copied ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4" />}
-          {copied ? 'Copied!' : 'Copy link'}
+          {copied ? 'Copied!' : 'Copy direct link'}
         </button>
 
         <a
