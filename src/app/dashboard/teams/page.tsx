@@ -19,6 +19,7 @@ interface DivisionRow {
 interface LeagueRow {
   id: string
   name: string
+  slug: string
 }
 
 export default async function TeamsPage() {
@@ -30,9 +31,9 @@ export default async function TeamsPage() {
 
   const { data: org } = (await q
     .from('organizations')
-    .select('id')
+    .select('id, slug')
     .eq('owner_user_id', user!.id)
-    .single()) as { data: { id: string } | null }
+    .single()) as { data: { id: string; slug: string } | null }
 
   if (!org) {
     return (
@@ -48,13 +49,14 @@ export default async function TeamsPage() {
 
   const { data: leaguesData } = (await q
     .from('leagues')
-    .select('id, name')
+    .select('id, name, slug')
     .eq('organization_id', org.id)
     .order('created_at', { ascending: false })) as { data: LeagueRow[] | null }
 
   const leagues = leaguesData ?? []
   const leagueIds = leagues.map((l) => l.id)
   const leagueMap = new Map(leagues.map((l) => [l.id, l.name]))
+  const leagueSlugMap = new Map(leagues.map((l) => [l.id, l.slug]))
 
   const { data: divisionsData } = leagueIds.length
     ? ((await q
@@ -166,7 +168,16 @@ export default async function TeamsPage() {
                     className="border-b border-border last:border-0 hover:bg-surface-2/50 transition-colors"
                   >
                     <td className="px-5 py-3">
-                      <span className="font-medium text-text">{team.name}</span>
+                      {leagueSlugMap.get(leagueId) && org ? (
+                        <Link
+                          href={`/${org.slug}/${leagueSlugMap.get(leagueId)}/teams/${team.id}`}
+                          className="font-medium text-text hover:text-accent transition-colors"
+                        >
+                          {team.name}
+                        </Link>
+                      ) : (
+                        <span className="font-medium text-text">{team.name}</span>
+                      )}
                       {team.short_name && (
                         <span className="ml-2 text-xs text-text-muted font-mono">{team.short_name}</span>
                       )}
