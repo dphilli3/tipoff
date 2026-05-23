@@ -45,7 +45,7 @@ function MobileBottomNav() {
         {[
           { href: '/dashboard', label: 'Home', icon: '🏠' },
           { href: '/dashboard/leagues', label: 'Leagues', icon: '🏆' },
-          { href: '/dashboard/games', label: 'Games', icon: '🏀' },
+          { href: '/dashboard/games', label: 'Schedule', icon: '📅' },
           { href: '/dashboard/settings', label: 'Settings', icon: '⚙️' },
         ].map((item) => (
           <a
