@@ -70,7 +70,7 @@ export function DashboardSidebar({ className }: DashboardSidebarProps) {
       {/* Create button */}
       <Link
         href="/create"
-        className="btn btn-primary btn-sm w-full mb-6 justify-start"
+        className="btn btn-primary btn-sm w-full mb-6"
       >
         <Plus className="w-4 h-4" />
         New League

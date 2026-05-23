@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Inter, JetBrains_Mono } from 'next/font/google'
 import localFont from 'next/font/local'
 import './globals.css'
+import { Providers } from '@/components/providers'
 
 /* ─── Fonts ──────────────────────────────────────────────────────────────── */
 
@@ -121,7 +122,7 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${bebas.variable} ${inter.variable} ${jetbrains.variable}`}
-      suppressHydrationWarning
+      suppressHydrationWarning={true}
     >
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -132,7 +133,7 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-bg text-text font-sans antialiased min-h-dvh">
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   )
