@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { Plus, ArrowLeft } from 'lucide-react'
+import { Plus, ArrowLeft, ClipboardList } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { GameStatusBadge } from '@/components/ui/badge'
 import type { GameStatus } from '@/types/database'
@@ -219,7 +219,7 @@ function GameRow({
       <div className="flex items-center gap-2 flex-shrink-0">
         <GameStatusBadge status={game.status} />
         {(game.status === 'scheduled' || game.status === 'in_progress') && (
-          <span className="text-xs text-text-muted" title="Scorekeeper setup">🎙</span>
+          <ClipboardList className="w-4 h-4 text-text-muted" aria-label="Scorekeeper setup" />
         )}
       </div>
     </Link>

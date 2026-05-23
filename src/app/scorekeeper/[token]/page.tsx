@@ -60,6 +60,44 @@ export default async function ScorekeeperPage({ params }: Props) {
 
   if (!game) notFound()
 
+  // Enforce time window: available 30 min before tip through end of game
+  // Always accessible once in_progress or final (don't lock out mid-game)
+  if (game.status === 'scheduled') {
+    const tip = new Date(game.scheduled_at).getTime()
+    const now = Date.now()
+    const WINDOW_BEFORE = 30 * 60 * 1000  // 30 min
+    const WINDOW_AFTER  = 60 * 60 * 1000  // 1 hour
+    const opensAt = new Date(tip - WINDOW_BEFORE)
+
+    if (now < tip - WINDOW_BEFORE) {
+      // Too early — show a holding page
+      return (
+        <div className="min-h-dvh bg-bg flex flex-col items-center justify-center gap-4 p-6 text-center">
+          <p className="font-display text-5xl text-text-muted">NOT YET</p>
+          <p className="text-text-muted text-sm max-w-xs">
+            This scorekeeper link opens at{' '}
+            <span className="text-text font-semibold">
+              {opensAt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+            </span>
+            {' '}— 30 minutes before tip-off.
+          </p>
+        </div>
+      )
+    }
+
+    if (now > tip + WINDOW_AFTER) {
+      // Expired — game never started and window passed
+      return (
+        <div className="min-h-dvh bg-bg flex flex-col items-center justify-center gap-4 p-6 text-center">
+          <p className="font-display text-5xl text-text-muted">EXPIRED</p>
+          <p className="text-text-muted text-sm max-w-xs">
+            This scorekeeper link has expired. Ask the director for a new one.
+          </p>
+        </div>
+      )
+    }
+  }
+
   // Load teams
   const teamIds = [game.home_team_id, game.away_team_id].filter(Boolean) as string[]
   const { data: teamsData } = teamIds.length
