@@ -7,6 +7,9 @@ import {
   LayoutDashboard,
   Trophy,
   Calendar,
+  Users,
+  BarChart3,
+  DollarSign,
   Settings,
   Plus,
 } from 'lucide-react'
@@ -27,6 +30,21 @@ const NAV_ITEMS = [
     label: 'Schedule',
     href: '/dashboard/games',
     icon: Calendar,
+  },
+  {
+    label: 'Teams',
+    href: '/dashboard/teams',
+    icon: Users,
+  },
+  {
+    label: 'Stats',
+    href: '/dashboard/stats',
+    icon: BarChart3,
+  },
+  {
+    label: 'Revenue',
+    href: '/dashboard/revenue',
+    icon: DollarSign,
   },
 ]
 
