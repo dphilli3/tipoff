@@ -60,7 +60,7 @@ export function DashboardNav({ user }: DashboardNavProps) {
         {/* Create new */}
         <Link href="/create" className="btn btn-primary btn-sm hidden sm:inline-flex">
           <Plus className="w-4 h-4" />
-          New League
+          Create New
         </Link>
 
         {/* Theme toggle */}
