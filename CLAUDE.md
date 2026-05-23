@@ -401,12 +401,15 @@ Cost: ~$0.05–0.10/scorebook.
   - `/(public)/[orgSlug]/[leagueSlug]/teams/[teamId]/page.tsx` — record, PPG/OPP PPG/DIFF stats bar, roster (PPG/RPG/APG), game history
   - `/(public)/players/[playerId]/page.tsx` — career stats (PPG/RPG/APG/SPG), shooting splits, per-game stat lines in recent games history
 - **Demo seed data** (`scripts/seed-demo.sql`) — South Side Hoops org, Men's Spring League 2026, 8 teams, 40 players; 11 games: 5 final with full box scores + AI recap articles, 1 live in-progress (Q3, tied), 5 upcoming; run in Supabase SQL editor
+- **Creation wizard** (`/create`) — 3-step self-serve flow: type picker (league vs tournament) → details (name, org name for new users, dates, format) → game settings (periods, length, stat level). Creates org (if none exists), league, and default division. Redirects to `/dashboard/leagues/[id]`.
+- **League detail page** (`/dashboard/leagues/[id]`) — post-creation landing: public URL copy/open, quick action cards (CSV import, add team, schedule games), teams + schedule sections with contextual empty states, game settings summary.
+- `types/database.ts`: added `Relationships: []` to all table definitions to satisfy `@supabase/supabase-js` v2.45's `GenericTable` constraint. Query results still need explicit type casts (e.g., `as League | null`) — same pattern used throughout the codebase.
 
 **Post-signup flow (current):**
 1. Signup → email confirm → `/api/auth/callback` → `/dashboard`
-2. No org found → `OnboardingPrompt` ("You're in early access") → `/dashboard/onboarding`
-3. `/dashboard/onboarding` = beta holding page — directs to email for personal onboarding
-   → `/dashboard/onboarding/page.tsx` — replace this with real wizard when volume justifies it
+2. No org found → `OnboardingPrompt` → **`/create`** (creation wizard)
+3. Wizard creates org + league + default division → `/dashboard/leagues/[id]`
+4. `/dashboard/onboarding` still exists as a fallback holding page
 
 **Hard deadline: last weekend of July 2026** — friend's ~30-team tournament. First live event. Rosters available in advance via CSV. Shifts build priority.
 
@@ -414,8 +417,9 @@ Cost: ~$0.05–0.10/scorebook.
 | Phase | Deliverable | Target |
 |-------|------------|--------|
 | ✅ Done | Auth, public pages, demo seed, landing page | — |
-| 🔲 Next | Tournament creation wizard + league/tournament setup UI | June 5 |
+| ✅ Done | Creation wizard (`/create`) + league detail page (`/dashboard/leagues/[id]`) | — |
 | 🔲 Next | CSV bulk import — teams + players (30 teams in one shot) | June 5 |
+| 🔲 Next | Team management — add/edit individual teams + rosters | June 5 |
 | 🔲 | Scorekeeper handoff — tokenized URL, QR code, 6-digit PIN | June 26 |
 | 🔲 | Live scoring UI — mobile event entry, real-time score updates | June 26 |
 | 🔲 | Bracket view (public) + AI recap auto-trigger on game final | July 10 |
@@ -444,7 +448,11 @@ Cost: ~$0.05–0.10/scorebook.
 | `src/app/(public)/[orgSlug]/[leagueSlug]/games/[gameId]/page.tsx` | Game detail — score, quarter scores, AI recap, box score |
 | `src/app/(public)/[orgSlug]/[leagueSlug]/teams/[teamId]/page.tsx` | Team page — record, roster, game history |
 | `src/app/(public)/players/[playerId]/page.tsx` | Player profile — career stats, shooting splits, recent games |
+| `src/app/create/page.tsx` | Creation wizard entry — checks for existing org, renders `CreateWizard` |
+| `src/app/create/create-wizard.tsx` | 3-step wizard client component (type → details → settings → create) |
+| `src/app/create/actions.ts` | Server action: creates org (if needed) + league + default division |
 | `src/app/dashboard/page.tsx` | Director dashboard — leagues, upcoming games, revenue |
+| `src/app/dashboard/leagues/[id]/page.tsx` | League detail — public URL, quick actions, teams/schedule empty states |
 | `src/app/api/waitlist/route.ts` | POST endpoint — captures email into `waitlist` table |
 | `src/lib/stripe/index.ts` | Fee calc + Checkout + Connect + Pro subscription |
 | `src/lib/ai/index.ts` | Claude recap + OCR helpers |
@@ -506,4 +514,4 @@ Full strategy: `business-plan.md` | `master-doc.md` | `tech-architecture.md`
 
 ---
 
-_Last updated: 2026-05-22
+_Last updated: 2026-05-23
