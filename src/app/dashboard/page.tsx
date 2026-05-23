@@ -117,7 +117,7 @@ export default async function DashboardPage() {
         </div>
         <Link href="/create" className="btn btn-primary flex-shrink-0">
           <Plus className="w-4 h-4" />
-          <span className="hidden sm:inline">New League</span>
+          <span className="hidden sm:inline">Create New</span>
         </Link>
       </div>
 
@@ -197,25 +197,16 @@ export default async function DashboardPage() {
           )}
         </div>
 
-        {/* Leagues */}
+        {/* Events (leagues + tournaments combined on overview) */}
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-xl text-text">YOUR LEAGUES</h2>
-            <Link
-              href="/dashboard/leagues"
-              className="text-xs text-text-muted hover:text-accent transition-colors flex items-center gap-1"
-            >
-              View all
-              <ArrowRight className="w-3 h-3" />
-            </Link>
-          </div>
+          <h2 className="font-display text-xl text-text">YOUR EVENTS</h2>
 
           {leagues.length === 0 ? (
             <EmptyState
               icon="🏆"
-              title="No leagues yet"
-              description="Create your first league to get started."
-              action={{ label: 'Create league', href: '/create' }}
+              title="No events yet"
+              description="Create a league or tournament to get started."
+              action={{ label: 'Create new', href: '/create' }}
             />
           ) : (
             <div className="space-y-2">
@@ -228,7 +219,9 @@ export default async function DashboardPage() {
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-text truncate">{league.name}</p>
-                      <p className="text-xs text-text-muted capitalize">{league.league_type}</p>
+                      <p className="text-xs text-text-muted">
+                        {league.league_type === 'tournament' ? 'Tournament' : 'League'}
+                      </p>
                     </div>
                     {league.registration_open && (
                       <Badge variant="gold">Reg. Open</Badge>
@@ -241,7 +234,7 @@ export default async function DashboardPage() {
 
           <Link href="/create" className="btn btn-secondary btn-sm w-full">
             <Plus className="w-4 h-4" />
-            New league
+            Create New
           </Link>
         </div>
       </div>
