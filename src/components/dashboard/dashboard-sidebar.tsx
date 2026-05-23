@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils/cn'
 import {
   LayoutDashboard,
   Trophy,
+  Medal,
   Calendar,
   Users,
   BarChart3,
@@ -25,6 +26,11 @@ const NAV_ITEMS = [
     label: 'Leagues',
     href: '/dashboard/leagues',
     icon: Trophy,
+  },
+  {
+    label: 'Tournaments',
+    href: '/dashboard/tournaments',
+    icon: Medal,
   },
   {
     label: 'Schedule',
@@ -73,7 +79,7 @@ export function DashboardSidebar({ className }: DashboardSidebarProps) {
         className="btn btn-primary btn-sm w-full mb-6"
       >
         <Plus className="w-4 h-4" />
-        New League
+        Create New
       </Link>
 
       {/* Nav links */}
