@@ -15,10 +15,6 @@ interface TeamRow {
   losses: number
 }
 
-interface PlayerCount {
-  team_id: string
-  count: number
-}
 
 export default async function TeamsPage({ params }: Props) {
   const { id: leagueId } = await params
@@ -28,11 +24,14 @@ export default async function TeamsPage({ params }: Props) {
 
   const { data: league } = (await q
     .from('leagues')
-    .select('name')
+    .select('name, slug, organizations(slug)')
     .eq('id', leagueId)
-    .single()) as { data: { name: string } | null }
+    .single()) as { data: { name: string; slug: string; organizations: { slug: string } } | null }
 
   if (!league) notFound()
+
+  const orgSlug = (league.organizations as { slug: string }).slug
+  const leagueSlug = league.slug
 
   const { data: divisions } = (await q
     .from('divisions')
@@ -148,7 +147,12 @@ export default async function TeamsPage({ params }: Props) {
                 >
                   <td className="px-5 py-3">
                     <div>
-                      <span className="font-medium text-text">{team.name}</span>
+                      <Link
+                        href={`/${orgSlug}/${leagueSlug}/teams/${team.id}`}
+                        className="font-medium text-text hover:text-accent transition-colors"
+                      >
+                        {team.name}
+                      </Link>
                       {team.short_name && (
                         <span className="ml-2 text-xs text-text-muted font-mono">
                           {team.short_name}
