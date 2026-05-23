@@ -24,12 +24,51 @@ export default async function StatsPage() {
     .eq('owner_user_id', user!.id)
     .single()) as { data: { id: string } | null }
 
-  // Pull top scorers from the player_career_stats view
-  // Scoped to players in this org's leagues
-  const { data: topScorers } = org
+  // Scope to players who have played in this org's leagues:
+  // org → leagues → divisions → teams → team_members → player_ids
+  let playerIds: string[] = []
+
+  if (org) {
+    const { data: leagueData } = (await q
+      .from('leagues')
+      .select('id')
+      .eq('organization_id', org.id)) as { data: { id: string }[] | null }
+
+    const leagueIds = (leagueData ?? []).map((l) => l.id)
+
+    if (leagueIds.length) {
+      const { data: divData } = (await q
+        .from('divisions')
+        .select('id')
+        .in('league_id', leagueIds)) as { data: { id: string }[] | null }
+
+      const divisionIds = (divData ?? []).map((d) => d.id)
+
+      if (divisionIds.length) {
+        const { data: teamData } = (await q
+          .from('teams')
+          .select('id')
+          .in('division_id', divisionIds)) as { data: { id: string }[] | null }
+
+        const teamIds = (teamData ?? []).map((t) => t.id)
+
+        if (teamIds.length) {
+          const { data: memberData } = (await q
+            .from('team_members')
+            .select('player_id')
+            .in('team_id', teamIds)) as { data: { player_id: string }[] | null }
+
+          playerIds = [...new Set((memberData ?? []).map((m) => m.player_id))]
+        }
+      }
+    }
+  }
+
+  const { data: topScorers } = playerIds.length
     ? ((await q
         .from('player_career_stats')
         .select('player_id, display_name, games_played, total_points, total_rebounds, total_assists, total_steals')
+        .in('player_id', playerIds)
         .gt('games_played', 0)
         .order('total_points', { ascending: false })
         .limit(20)) as { data: StatRow[] | null })

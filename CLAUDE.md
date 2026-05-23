@@ -403,7 +403,27 @@ Cost: ~$0.05–0.10/scorebook.
 - **Demo seed data** (`scripts/seed-demo.sql`) — South Side Hoops org, Men's Spring League 2026, 8 teams, 40 players; 11 games: 5 final with full box scores + AI recap articles, 1 live in-progress (Q3, tied), 5 upcoming; run in Supabase SQL editor
 - **Creation wizard** (`/create`) — 3-step self-serve flow: type picker (league vs tournament) → details (name, org name for new users, dates, format) → game settings (periods, length, stat level). Creates org (if none exists), league, and default division. Redirects to `/dashboard/leagues/[id]`.
 - **League detail page** (`/dashboard/leagues/[id]`) — post-creation landing: public URL copy/open, quick action cards (CSV import, add team, schedule games), teams + schedule sections with contextual empty states, game settings summary.
+- **CSV bulk import** (`/dashboard/leagues/[id]/teams/import`) — drag-and-drop CSV upload, client-side parse + preview table (grouped by team, remove players/teams before import), flexible column names, downloadable template, POST `/api/leagues/[id]/import`.
+- **Director management pages** (all scoped to the logged-in director's org only):
+  - `/dashboard/leagues` — all leagues list with type badges, dates, team counts
+  - `/dashboard/games` — cross-league schedule grouped by league
+  - `/dashboard/teams` — all teams across leagues, player counts, W-L; Import CSV + Add team per league
+  - `/dashboard/stats` — scoring leaders from `player_career_stats` view, scoped to org's players
+  - `/dashboard/revenue` — gross/fees/net summary + per-league breakdown; Stripe Connect CTA (coming soon)
+  - `/dashboard/settings` — account info, org name/slug, coming-soon list
+  - `/dashboard/leagues/[id]/teams` — league-scoped teams table
+  - `/dashboard/leagues/[id]/games` — schedule view grouped by date; scorekeeper link per game (stub)
+  - `/dashboard/leagues/[id]/games/new` — quick-add form; date/court carry over between games
+  - `/dashboard/leagues/[id]/teams/new` — add single team; "Add + another" keeps form open
+  - `/dashboard/leagues/[id]/settings` — edit name/dates/visibility; format is read-only post-creation
+  - `/dashboard/leagues/[id]/games/[gameId]/scorekeeper` — stub, labeled "Coming June 26"
 - `types/database.ts`: added `Relationships: []` to all table definitions to satisfy `@supabase/supabase-js` v2.45's `GenericTable` constraint. Query results still need explicit type casts (e.g., `as League | null`) — same pattern used throughout the codebase.
+
+**Access control model:**
+- `/dashboard/*` — director-only, scoped to the logged-in user's org. You only see your leagues, teams, games, revenue.
+- `/(public)/[orgSlug]/[leagueSlug]/*` — public, no login required (players, parents, fans)
+- `/players/[playerId]` — public player profile, no login required
+- Players have no dashboard — they access stats via public URLs. `memberships` table exists for future team manager roles but not yet enforced in UI.
 
 **Post-signup flow (current):**
 1. Signup → email confirm → `/api/auth/callback` → `/dashboard`
@@ -417,9 +437,10 @@ Cost: ~$0.05–0.10/scorebook.
 | Phase | Deliverable | Target |
 |-------|------------|--------|
 | ✅ Done | Auth, public pages, demo seed, landing page | — |
-| ✅ Done | Creation wizard (`/create`) + league detail page (`/dashboard/leagues/[id]`) | — |
-| 🔲 Next | CSV bulk import — teams + players (30 teams in one shot) | June 5 |
-| 🔲 Next | Team management — add/edit individual teams + rosters | June 5 |
+| ✅ Done | Creation wizard + league detail page | — |
+| ✅ Done | CSV bulk import — teams + players (30 teams in one shot) | — |
+| ✅ Done | Director dashboard — leagues, games, teams, stats, revenue, settings | — |
+| ✅ Done | Add team (single) + schedule games + all 404s wired up | — |
 | 🔲 | Scorekeeper handoff — tokenized URL, QR code, 6-digit PIN | June 26 |
 | 🔲 | Live scoring UI — mobile event entry, real-time score updates | June 26 |
 | 🔲 | Bracket view (public) + AI recap auto-trigger on game final | July 10 |
@@ -432,7 +453,7 @@ Cost: ~$0.05–0.10/scorebook.
 - Guest opponent — `home_team_name` / `away_team_name` nullable fields for games where opponent isn't on Tipoff. Needed for AAU + poorly-run tournaments.
 - AAU club-as-customer — independent team profiles that persist across orgs. Build after tournament organizer flow is proven.
 
-**Pending branch:** `feat/landing-player-cta-demo-link` — pushed, not yet merged to main. Contains: demo link on landing page, player CTA scroll fix, full demo polish (box scores, recaps, live game), public nav SVG fix.
+**Active branch:** `feat/team-schedule-management` — add team, schedule games, all dashboard 404s wired up, sidebar restored. Not yet merged to main.
 
 **Post-MVP:** Stripe Connect, registration flow, referee management, SMS/email reminders, share graphics, custom branding, photo OCR.
 
@@ -453,6 +474,13 @@ Cost: ~$0.05–0.10/scorebook.
 | `src/app/create/actions.ts` | Server action: creates org (if needed) + league + default division |
 | `src/app/dashboard/page.tsx` | Director dashboard — leagues, upcoming games, revenue |
 | `src/app/dashboard/leagues/[id]/page.tsx` | League detail — public URL, quick actions, teams/schedule empty states |
+| `src/app/dashboard/leagues/[id]/teams/import/page.tsx` | CSV bulk import — parse + preview + import teams/players |
+| `src/app/dashboard/leagues/[id]/games/page.tsx` | Schedule view — games grouped by date, scorekeeper link per game |
+| `src/app/dashboard/leagues/[id]/settings/page.tsx` | League settings — edit name/dates/visibility, PATCH /api/leagues/[id] |
+| `src/app/api/leagues/[id]/import/route.ts` | POST — bulk insert teams + players from CSV rows |
+| `src/app/api/leagues/[id]/teams/route.ts` | POST — create single team in default division |
+| `src/app/api/leagues/[id]/games/route.ts` | POST — create scheduled game |
+| `src/app/api/leagues/[id]/route.ts` | PATCH — update league name/dates/visibility |
 | `src/app/api/waitlist/route.ts` | POST endpoint — captures email into `waitlist` table |
 | `src/lib/stripe/index.ts` | Fee calc + Checkout + Connect + Pro subscription |
 | `src/lib/ai/index.ts` | Claude recap + OCR helpers |
