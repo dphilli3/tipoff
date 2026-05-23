@@ -1,0 +1,218 @@
+import { notFound } from 'next/navigation'
+import Link from 'next/link'
+import { Plus, ArrowLeft } from 'lucide-react'
+import { createClient } from '@/lib/supabase/server'
+import { GameStatusBadge } from '@/components/ui/badge'
+import type { GameStatus } from '@/types/database'
+
+interface Props {
+  params: Promise<{ id: string }>
+}
+
+interface GameRow {
+  id: string
+  scheduled_at: string
+  status: GameStatus
+  home_score: number
+  away_score: number
+  court: string | null
+  home_team: { id: string; name: string } | null
+  away_team: { id: string; name: string } | null
+}
+
+export default async function SchedulePage({ params }: Props) {
+  const { id: leagueId } = await params
+  const supabase = await createClient()
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const q = supabase as any
+
+  /* ── Fetch league name ────────────────────────────────────────────────── */
+  const { data: league } = (await q
+    .from('leagues')
+    .select('name, league_type')
+    .eq('id', leagueId)
+    .single()) as { data: { name: string; league_type: string } | null }
+
+  if (!league) notFound()
+
+  /* ── Fetch games ──────────────────────────────────────────────────────── */
+  const { data: gamesData } = (await q
+    .from('games')
+    .select(`
+      id, scheduled_at, status, home_score, away_score, court,
+      home_team:teams!games_home_team_id_fkey(id, name),
+      away_team:teams!games_away_team_id_fkey(id, name)
+    `)
+    .eq('league_id', leagueId)
+    .order('scheduled_at', { ascending: true })) as { data: GameRow[] | null }
+
+  const games = gamesData ?? []
+
+  /* ── Group by date ────────────────────────────────────────────────────── */
+  const byDate = new Map<string, GameRow[]>()
+  for (const game of games) {
+    const dateKey = game.scheduled_at.slice(0, 10) // YYYY-MM-DD
+    if (!byDate.has(dateKey)) byDate.set(dateKey, [])
+    byDate.get(dateKey)!.push(game)
+  }
+
+  function formatDateHeader(dateStr: string) {
+    const d = new Date(dateStr + 'T12:00:00') // noon to avoid timezone shift
+    const today = new Date()
+    const tomorrow = new Date(today)
+    tomorrow.setDate(today.getDate() + 1)
+
+    if (d.toDateString() === today.toDateString()) return 'Today'
+    if (d.toDateString() === tomorrow.toDateString()) return 'Tomorrow'
+    return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+  }
+
+  function formatTime(scheduledAt: string) {
+    return new Date(scheduledAt).toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    })
+  }
+
+  return (
+    <div className="space-y-6 max-w-3xl">
+      {/* Header */}
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div className="flex items-center gap-3">
+          <Link
+            href={`/dashboard/leagues/${leagueId}`}
+            className="text-text-muted hover:text-text transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </Link>
+          <div>
+            <p className="section-eyebrow">{league.name}</p>
+            <h1 className="font-display text-3xl text-text leading-none">SCHEDULE</h1>
+          </div>
+        </div>
+        <Link
+          href={`/dashboard/leagues/${leagueId}/games/new`}
+          className="btn btn-primary btn-sm flex-shrink-0"
+        >
+          <Plus className="w-4 h-4" />
+          Add game
+        </Link>
+      </div>
+
+      {/* Empty state */}
+      {games.length === 0 && (
+        <div className="card p-12 text-center space-y-3">
+          <div className="text-5xl">📅</div>
+          <p className="font-semibold text-text">No games scheduled yet</p>
+          <p className="text-text-muted text-sm max-w-xs mx-auto">
+            Add games one at a time or wait until teams are set to build the bracket.
+          </p>
+          <Link
+            href={`/dashboard/leagues/${leagueId}/games/new`}
+            className="btn btn-primary btn-sm inline-flex"
+          >
+            <Plus className="w-4 h-4" />
+            Add first game
+          </Link>
+        </div>
+      )}
+
+      {/* Schedule grouped by date */}
+      {Array.from(byDate.entries()).map(([dateKey, dayGames]) => (
+        <div key={dateKey} className="space-y-2">
+          {/* Date header */}
+          <div className="flex items-center gap-3">
+            <div className="text-center w-12 flex-shrink-0">
+              <p className="font-display text-2xl text-text leading-none">
+                {new Date(dateKey + 'T12:00:00').getDate()}
+              </p>
+              <p className="text-xs text-text-muted uppercase">
+                {new Date(dateKey + 'T12:00:00').toLocaleDateString('en-US', { month: 'short' })}
+              </p>
+            </div>
+            <div className="flex-1">
+              <p className="font-display text-lg text-text">{formatDateHeader(dateKey)}</p>
+              <p className="text-xs text-text-muted">{dayGames.length} game{dayGames.length !== 1 ? 's' : ''}</p>
+            </div>
+          </div>
+
+          {/* Games */}
+          <div className="space-y-1.5 ml-15">
+            {dayGames.map((game) => (
+              <GameRow
+                key={game.id}
+                game={game}
+                leagueId={leagueId}
+                formatTime={formatTime}
+              />
+            ))}
+          </div>
+        </div>
+      ))}
+
+      {/* Total */}
+      {games.length > 0 && (
+        <p className="text-xs text-text-muted text-center">
+          {games.length} game{games.length !== 1 ? 's' : ''} total
+        </p>
+      )}
+    </div>
+  )
+}
+
+/* ─── Game row ───────────────────────────────────────────────────────────── */
+
+function GameRow({
+  game,
+  leagueId,
+  formatTime,
+}: {
+  game: GameRow
+  leagueId: string
+  formatTime: (s: string) => string
+}) {
+  const isLive = game.status === 'in_progress'
+  const isFinal = game.status === 'final'
+
+  return (
+    <div className="bg-surface border border-border rounded-xl px-4 py-3 flex items-center gap-4 flex-wrap">
+      {/* Time */}
+      <div className="w-16 flex-shrink-0">
+        <p className="text-xs text-text-muted font-mono">{formatTime(game.scheduled_at)}</p>
+        {game.court && (
+          <p className="text-xs text-text-muted mt-0.5 truncate">{game.court}</p>
+        )}
+      </div>
+
+      {/* Matchup */}
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-medium text-text">
+          {game.home_team?.name ?? 'TBD'}
+          <span className="text-text-muted font-normal mx-2">vs</span>
+          {game.away_team?.name ?? 'TBD'}
+        </p>
+      </div>
+
+      {/* Score (live/final) */}
+      {(isLive || isFinal) && (
+        <span className="font-display text-xl text-accent flex-shrink-0">
+          {game.home_score} – {game.away_score}
+        </span>
+      )}
+
+      {/* Status */}
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <GameStatusBadge status={game.status} />
+        {game.status === 'scheduled' && (
+          <Link
+            href={`/dashboard/leagues/${leagueId}/games/${game.id}/scorekeeper`}
+            className="text-xs text-text-muted hover:text-accent transition-colors"
+            title="Scorekeeper setup"
+          >
+            🎙
+          </Link>
+        )}
+      </div>
+    </div>
+  )
+}
