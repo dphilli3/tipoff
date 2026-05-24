@@ -500,7 +500,7 @@ Cost: ~$0.05–0.10/scorebook.
 - Guest opponent — `home_team_name` / `away_team_name` nullable fields for games where opponent isn't on Tipoff. Needed for AAU + poorly-run tournaments.
 - AAU club-as-customer — independent team profiles that persist across orgs. Build after tournament organizer flow is proven.
 
-**Active branch:** All recent feature branches merged to `main`. No outstanding WIP branches. Next up: bracket view + AI recap auto-trigger.
+**Active branch:** `feat/sortable-tables-search` — sortable standings + stats tables, global nav search, schedule click fix. Not yet merged to main.
 
 **Post-MVP:** Stripe Connect, registration flow, referee management, SMS/email reminders, share graphics, custom branding, photo OCR.
 
