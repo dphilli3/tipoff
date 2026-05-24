@@ -17,10 +17,19 @@ export default async function DashboardLayout({
     redirect('/login?redirect=/dashboard')
   }
 
+  // Fetch orgId for the global search — best-effort, non-blocking
+  const { data: orgData } = await supabase
+    .from('organizations')
+    .select('id')
+    .eq('owner_user_id', user.id)
+    .single()
+
+  const orgId = (orgData as { id: string } | null)?.id ?? ''
+
   return (
     <div className="min-h-dvh bg-bg flex flex-col">
       {/* Top navigation bar */}
-      <DashboardNav user={user} />
+      <DashboardNav user={user} orgId={orgId} />
 
       <div className="flex flex-1 pt-16">
         {/* Sidebar — desktop only */}

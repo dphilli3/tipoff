@@ -7,12 +7,14 @@ import { createClient } from '@/lib/supabase/client'
 import { Bell, Plus, LogOut, Settings, ChevronDown, Sun, Moon } from 'lucide-react'
 import { useState } from 'react'
 import { useTheme } from 'next-themes'
+import { GlobalSearch } from './global-search'
 
 interface DashboardNavProps {
   user: User
+  orgId: string
 }
 
-export function DashboardNav({ user }: DashboardNavProps) {
+export function DashboardNav({ user, orgId }: DashboardNavProps) {
   const router = useRouter()
   const [profileOpen, setProfileOpen] = useState(false)
   const { resolvedTheme, setTheme } = useTheme()
@@ -46,11 +48,7 @@ export function DashboardNav({ user }: DashboardNavProps) {
 
       {/* Search — hidden on mobile */}
       <div className="hidden md:flex flex-1 max-w-md">
-        <input
-          type="search"
-          placeholder="Search leagues, teams, players..."
-          className="w-full bg-surface-2 border border-border rounded-lg px-4 py-2 text-sm text-text placeholder:text-text-muted focus:outline-none focus:border-accent transition-colors"
-        />
+        <GlobalSearch orgId={orgId} />
       </div>
 
       <div className="flex-1" />

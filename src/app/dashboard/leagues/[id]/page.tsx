@@ -5,15 +5,31 @@ import {
   Calendar,
   Upload,
   ExternalLink,
-  Copy,
   Settings,
   Plus,
   ChevronRight,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { Badge } from '@/components/ui/badge'
+import { StandingsTable } from '@/components/standings/standings-table'
 import type { League, Organization } from '@/types/database'
 import { CopyButton } from './copy-button'
+
+interface TeamRow {
+  id: string
+  name: string
+  division_id: string
+  wins: number
+  losses: number
+  draws: number
+  points_for: number
+  points_against: number
+}
+
+interface DivisionRow {
+  id: string
+  name: string
+}
 
 interface Props {
   params: Promise<{ id: string }>
@@ -37,21 +53,33 @@ export default async function LeaguePage({ params }: Props) {
   }
   const org = league.organizations
 
-  /* ── Counts ───────────────────────────────────────────────────────────── */
+  /* ── Counts + standings data ──────────────────────────────────────────── */
   const [divisionsRes, { count: gameCount }] = await Promise.all([
-    supabase.from('divisions').select('id').eq('league_id', id),
+    supabase.from('divisions').select('id, name').eq('league_id', id).order('name'),
     supabase
       .from('games')
       .select('*', { count: 'exact', head: true })
       .eq('league_id', id),
   ])
 
-  const divisionIds = ((divisionsRes.data ?? []) as { id: string }[]).map((d) => d.id)
+  const divisions = (divisionsRes.data ?? []) as DivisionRow[]
+  const divisionIds = divisions.map((d) => d.id)
 
-  const { count: teamCount } = await supabase
+  // Fetch teams with W/L records for standings (and count)
+  const { data: teamsData, count: teamCount } = await supabase
     .from('teams')
-    .select('*', { count: 'exact', head: true })
+    .select('id, name, division_id, wins, losses, draws, points_for, points_against', {
+      count: 'exact',
+    })
     .in('division_id', divisionIds.length ? divisionIds : ['__none__'])
+
+  const teams = (teamsData ?? []) as TeamRow[]
+
+  // Group teams by division for the standings section
+  const teamsByDivision = divisions.reduce<Record<string, TeamRow[]>>((acc, div) => {
+    acc[div.id] = teams.filter((t) => t.division_id === div.id)
+    return acc
+  }, {})
 
   const isTournament = league.league_type === 'tournament'
   const publicUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://gettipoff.vercel.app'}/${org.slug}/${league.slug}`
@@ -222,6 +250,42 @@ export default async function LeaguePage({ params }: Props) {
           </Link>
         )}
       </Section>
+
+      {/* ── Standings (season leagues only) ───────────────────────────────── */}
+      {!isTournament && teams.length > 0 && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-xl text-text">STANDINGS</h2>
+            <Link
+              href={`/${org.slug}/${league.slug}#standings`}
+              className="text-xs text-text-muted hover:text-accent transition-colors"
+              target="_blank"
+            >
+              Public view ↗
+            </Link>
+          </div>
+
+          <div className="space-y-6">
+            {divisions.map((div) => {
+              const divTeams = teamsByDivision[div.id] ?? []
+              if (divTeams.length === 0) return null
+              return (
+                <div key={div.id} className="space-y-2">
+                  {divisions.length > 1 && (
+                    <p className="section-eyebrow">{div.name}</p>
+                  )}
+                  <StandingsTable
+                    teams={divTeams.map((t) => ({
+                      ...t,
+                      href: `/${org.slug}/${league.slug}/teams/${t.id}`,
+                    }))}
+                  />
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
 
       {/* ── Settings summary ──────────────────────────────────────────────── */}
       <div className="bg-surface border border-border rounded-xl p-4">
