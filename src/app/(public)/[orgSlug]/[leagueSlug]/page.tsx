@@ -5,6 +5,7 @@ import { format, parseISO } from 'date-fns'
 import { createClient } from '@/lib/supabase/server'
 import { formatTime } from '@/lib/utils/format'
 import { Badge, GameStatusBadge } from '@/components/ui/badge'
+import { StandingsTable } from '@/components/standings/standings-table'
 import type { League, Organization, GameStatus, PlayerCareerStats } from '@/types/database'
 
 /* ─── Local Types ─────────────────────────────────────────────────────────── */
@@ -56,18 +57,6 @@ type LeaderRow = Pick<
 >
 
 /* ─── Helpers ─────────────────────────────────────────────────────────────── */
-
-function winPct(wins: number, losses: number): string {
-  const total = wins + losses
-  if (total === 0) return '.000'
-  return (wins / total).toFixed(3).replace('0.', '.')
-}
-
-function gamesBack(leaderW: number, leaderL: number, teamW: number, teamL: number): string {
-  if (leaderW === teamW && leaderL === teamL) return '—'
-  const gb = ((leaderW - teamW) + (teamL - leaderL)) / 2
-  return gb % 1 === 0 ? gb.toString() : gb.toFixed(1)
-}
 
 function sortTeams(teams: TeamRow[]): TeamRow[] {
   return [...teams].sort((a, b) => {
@@ -341,61 +330,17 @@ export default async function LeaguePage({
               {divisions.map((div) => {
                 const divTeams = teamsByDivision[div.id] ?? []
                 if (divTeams.length === 0) return null
-                const leader = divTeams[0]
-
                 return (
                   <div key={div.id} className="space-y-2">
                     {divisions.length > 1 && (
                       <p className="section-eyebrow">{div.name}</p>
                     )}
-                    <div className="bg-surface border border-border rounded-xl overflow-hidden">
-                      <table className="w-full text-sm">
-                        <thead>
-                          <tr className="border-b border-border">
-                            <th className="text-left px-4 py-2.5 text-xs text-text-muted font-medium w-8">#</th>
-                            <th className="text-left px-2 py-2.5 text-xs text-text-muted font-medium">Team</th>
-                            <th className="text-center px-3 py-2.5 text-xs text-text-muted font-medium">W</th>
-                            <th className="text-center px-3 py-2.5 text-xs text-text-muted font-medium">L</th>
-                            <th className="text-center px-3 py-2.5 text-xs text-text-muted font-medium hidden sm:table-cell">PCT</th>
-                            <th className="text-center px-3 py-2.5 text-xs text-text-muted font-medium hidden sm:table-cell">GB</th>
-                            <th className="text-center px-3 py-2.5 text-xs text-text-muted font-medium hidden md:table-cell">PF</th>
-                            <th className="text-center px-3 py-2.5 text-xs text-text-muted font-medium hidden md:table-cell">PA</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {divTeams.map((team, i) => (
-                            <tr
-                              key={team.id}
-                              className="border-b border-border last:border-0 hover:bg-surface-2 transition-colors"
-                            >
-                              <td className="px-4 py-3 text-xs text-text-muted font-mono">{i + 1}</td>
-                              <td className="px-2 py-3">
-                                <Link
-                                  href={`/${orgSlug}/${leagueSlug}/teams/${team.id}`}
-                                  className="font-semibold text-text hover:text-accent transition-colors"
-                                >
-                                  {team.name}
-                                </Link>
-                              </td>
-                              <td className="px-3 py-3 text-center font-display text-xl text-text leading-none">{team.wins}</td>
-                              <td className="px-3 py-3 text-center font-display text-xl text-text-secondary leading-none">{team.losses}</td>
-                              <td className="px-3 py-3 text-center text-xs text-text-secondary font-mono hidden sm:table-cell">
-                                {winPct(team.wins, team.losses)}
-                              </td>
-                              <td className="px-3 py-3 text-center text-xs text-text-muted font-mono hidden sm:table-cell">
-                                {gamesBack(leader.wins, leader.losses, team.wins, team.losses)}
-                              </td>
-                              <td className="px-3 py-3 text-center text-xs text-text-muted font-mono hidden md:table-cell">
-                                {team.points_for}
-                              </td>
-                              <td className="px-3 py-3 text-center text-xs text-text-muted font-mono hidden md:table-cell">
-                                {team.points_against}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+                    <StandingsTable
+                      teams={divTeams.map((t) => ({
+                        ...t,
+                        href: `/${orgSlug}/${leagueSlug}/teams/${t.id}`,
+                      }))}
+                    />
                   </div>
                 )
               })}

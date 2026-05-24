@@ -461,6 +461,10 @@ Cost: ~$0.05–0.10/scorebook.
 - **Dashboard wiring**: game rows link to scorekeeper or public game page (by status); team names link to public team page; dashboard overview "YOUR EVENTS" shows leagues + tournaments combined
 - **Light/dark mode**: `next-themes` ThemeProvider in `src/components/providers.tsx`; CSS variables use space-separated RGB channels so Tailwind opacity modifiers work (`bg-bg/50`); `.light` class on `<html>` overrides all tokens; dashboard nav logo switches between lockup (dark) and mark (light)
 - **Tournaments split**: separate sidebar nav items + pages for Leagues vs Tournaments, each filtering by `league_type`; shared `EventList` server component at `src/app/dashboard/_components/event-list.tsx`
+- **Sortable standings**: `StandingsTable` client component (`src/components/standings/standings-table.tsx`) — clickable column headers (W, L, PCT, GB, PF, PA, DIFF), default sort wins DESC → losses ASC → point diff DESC, active column highlighted in accent. Used on both the public league page and the director league detail page. Team name links are passed as `href` prop so the same component works in both contexts.
+- **Sortable stats**: `StatsTable` client component (`src/app/dashboard/stats/stats-table.tsx`) — sortable by PPG/RPG/APG/SPG/GP (default PPG DESC), player name filter input, ranks renumber on sort. Server fetches all org players (no limit); client sorts by per-game averages.
+- **Global search**: `GlobalSearch` client component in the dashboard nav — debounced 250ms, queries leagues + teams + players scoped to the director's org, dropdown with type icons and subtitles, keyboard nav (↑↓ Enter Escape). `orgId` fetched in dashboard layout and passed to nav.
+- **Schedule click fix**: game rows in director schedule now use stretched-link pattern — entire row links to public game page; clipboard icon is the only entry to scorekeeper setup. Prevents accidental navigation to scorekeeper when browsing the schedule.
 
 **Access control model:**
 - `/dashboard/*` — director-only, scoped to the logged-in user's org. You only see your leagues, teams, games, revenue.
@@ -529,6 +533,9 @@ Cost: ~$0.05–0.10/scorebook.
 | `src/app/scorekeeper/[token]/page.tsx` | Server wrapper — validates token, enforces time window, loads rosters |
 | `src/app/scorekeeper/[token]/scorekeeper-ui.tsx` | Live scoring client — event entry, Realtime score updates, quarter controls |
 | `src/components/providers.tsx` | ThemeProvider wrapper (next-themes) — wraps app layout |
+| `src/components/standings/standings-table.tsx` | Sortable standings client component — used on public league page + director league detail |
+| `src/app/dashboard/stats/stats-table.tsx` | Sortable stats client component — PPG/RPG/APG/SPG/GP columns + player name filter |
+| `src/components/dashboard/global-search.tsx` | Global search client component — debounced, queries leagues/teams/players, keyboard nav |
 | `src/app/api/games/[gameId]/events/route.ts` | POST/DELETE game events — token auth via admin client, no session required |
 | `src/app/api/games/[gameId]/status/route.ts` | PATCH game status — start_game / next_quarter / end_game actions |
 | `src/app/api/games/[gameId]/token/route.ts` | POST regenerate scorekeeper token + PIN — director-only (session required) |
