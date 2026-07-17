@@ -180,19 +180,19 @@ function GameRow({
   const isLive = game.status === 'in_progress'
   const isFinal = game.status === 'final'
 
-  // Final → public game detail so director can see box score / recap
-  // Scheduled or live → scorekeeper setup
-  const rowHref = isFinal
-    ? `/${orgSlug}/${leagueSlug}/games/${game.id}`
-    : `/dashboard/leagues/${leagueId}/games/${game.id}/scorekeeper`
+  // Row always navigates to the public game page (score, recap, box score).
+  // Clipboard icon is the only entry point into scorekeeper setup.
+  const publicHref = `/${orgSlug}/${leagueSlug}/games/${game.id}`
+  const scorekeeperHref = `/dashboard/leagues/${leagueId}/games/${game.id}/scorekeeper`
 
   return (
-    <Link
-      href={rowHref}
-      className="bg-surface border border-border rounded-xl px-4 py-3 flex items-center gap-4 flex-wrap hover:border-accent/30 hover:bg-surface-2/50 transition-all"
-    >
+    // Stretched-link pattern: an empty absolute <Link> covers the whole row at z-0.
+    // The clipboard <Link> sits at z-10 above it — they are DOM siblings, not nested <a> tags.
+    <div className="relative bg-surface border border-border rounded-xl px-4 py-3 flex items-center gap-4 flex-wrap hover:border-accent/30 hover:bg-surface-2/50 transition-all">
+      <Link href={publicHref} className="absolute inset-0 rounded-xl z-0" aria-label="View game" />
+
       {/* Time */}
-      <div className="w-16 flex-shrink-0">
+      <div className="relative z-10 w-16 flex-shrink-0">
         <p className="text-xs text-text-muted font-mono">{formatTime(game.scheduled_at)}</p>
         {game.court && (
           <p className="text-xs text-text-muted mt-0.5 truncate">{game.court}</p>
@@ -200,7 +200,7 @@ function GameRow({
       </div>
 
       {/* Matchup */}
-      <div className="flex-1 min-w-0">
+      <div className="relative z-10 flex-1 min-w-0">
         <p className="text-sm font-medium text-text">
           {game.home_team?.name ?? 'TBD'}
           <span className="text-text-muted font-normal mx-2">vs</span>
@@ -210,18 +210,24 @@ function GameRow({
 
       {/* Score (live/final) */}
       {(isLive || isFinal) && (
-        <span className="font-display text-xl text-accent flex-shrink-0">
+        <span className="relative z-10 font-display text-xl text-accent flex-shrink-0">
           {game.home_score} – {game.away_score}
         </span>
       )}
 
-      {/* Status + scorekeeper link */}
-      <div className="flex items-center gap-2 flex-shrink-0">
+      {/* Status badge + clipboard (only clipboard navigates to scorekeeper) */}
+      <div className="relative z-10 flex items-center gap-2 flex-shrink-0">
         <GameStatusBadge status={game.status} />
-        {(game.status === 'scheduled' || game.status === 'in_progress') && (
-          <ClipboardList className="w-4 h-4 text-text-muted" aria-label="Scorekeeper setup" />
+        {(game.status === 'scheduled' || isLive) && (
+          <Link
+            href={scorekeeperHref}
+            className="p-1.5 rounded-lg text-text-muted hover:text-accent hover:bg-surface-2 transition-colors"
+            aria-label="Open scorekeeper setup"
+          >
+            <ClipboardList className="w-4 h-4" />
+          </Link>
         )}
       </div>
-    </Link>
+    </div>
   )
 }
