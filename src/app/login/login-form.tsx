@@ -48,7 +48,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback?redirect=${destination}`,
+        emailRedirectTo: `${window.location.origin}/api/auth/callback?redirect=${destination}`,
       },
     })
 
@@ -67,7 +67,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?redirect=${destination}`,
+        redirectTo: `${window.location.origin}/api/auth/callback?redirect=${destination}`,
       },
     })
 
